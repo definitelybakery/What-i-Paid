@@ -699,10 +699,10 @@
 
   <div id="toast"></div>
 
-  <!-- FIREBASE -->
+  <!-- FIREBASE WITH OFFLINE INDEXEDDB PERSISTENCE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, enableIndexedDbPersistence, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDjfCMIdqp-R3UIyX8_4tEs2xW1A5W2u9M",
@@ -714,6 +714,8 @@
     };
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    enableIndexedDbPersistence(db).catch(() => {});
+
     window._db = db;
     window._fb = { collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc, getDocs };
 
@@ -725,7 +727,15 @@
     };
 
     onSnapshot(collection(db, "transactions"), s => {
-      window.state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      // Keep any pending local temp records that haven't finished syncing yet
+      const pendingLocal = (window.state.transactions || []).filter(t => String(t.id).startsWith("temp_"));
+      const merged = [...remote];
+      pendingLocal.forEach(pt => {
+        const dup = remote.some(r => r.createdAt === pt.createdAt && r.subItem === pt.subItem && r.fullAmount === pt.fullAmount);
+        if (!dup) merged.push(pt);
+      });
+      window.state.transactions = merged;
       window.saveLocalCache();
       setSyncStatus(true, "Firebase Live");
       window.refreshAll();
@@ -1193,7 +1203,7 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // ============ SAVE ENTRIES (INSTANT CLEAR + POPUP, NO HANG) ============
+    // ============ SAVE ENTRIES (LOCAL CACHE FIRST + WAIT FOR FIREBASE + POPUP) ============
     window.saveEntries = async () => {
       const ws = state.workspace;
       const dateInput = document.getElementById(`add-date-${ws}`);
@@ -1222,7 +1232,7 @@
           method: c.dataset.method || "",
           bank: c.dataset.bank || "",
           deleted: false,
-          createdAt: Date.now()
+          createdAt: Date.now() + itemsToSave.length
         });
       }
 
@@ -1231,17 +1241,30 @@
         return;
       }
 
-      // เคลียร์หน้ากรอก + เด้งติ๊กถูกทันที
-      window.clearEntryForm(ws);
-      window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
+      // 1. บันทึกลงเครื่องทันที (ปัดแอปทิ้งก็ไม่หาย)
+      const tempIds = itemsToSave.map((item, idx) => {
+        const id = "temp_" + Date.now() + "_" + idx;
+        state.transactions.push({ id, ...item });
+        return id;
+      });
+      window.saveLocalCache();
+      window.refreshAll();
 
+      // 2. ล้างฟอร์มเตรียมกรอกรายการใหม่
+      window.clearEntryForm(ws);
+
+      // 3. ส่งขึ้น Firebase เพื่อให้ซิงค์ข้ามเครื่อง (คอม <-> โทรศัพท์)
       try {
-        for (const payload of itemsToSave) {
-          await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
+        for (let i = 0; i < itemsToSave.length; i++) {
+          const ref = await window._fb.addDoc(window._fb.collection(window._db, "transactions"), itemsToSave[i]);
+          const tIdx = state.transactions.findIndex(x => x.id === tempIds[i]);
+          if (tIdx !== -1) state.transactions[tIdx].id = ref.id;
         }
+        window.saveLocalCache();
+        window.showSuccessPopup("บันทึกสำเร็จ", `ซิงค์ขึ้นระบบแล้ว ${itemsToSave.length} รายการ`);
       } catch (e) {
         console.error("saveEntries error:", e);
-        toast("ซิงค์ขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
+        toast("บันทึกในเครื่องแล้ว แต่ซิงค์ Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
       }
     };
 
