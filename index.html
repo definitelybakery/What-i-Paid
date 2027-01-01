@@ -160,6 +160,7 @@
     .seg-btn svg { width: 13px; height: 13px; }
     .sync-badge { font-size: 10.5px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; }
     .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+    .sync-dot.err { background: var(--danger); }
 
     .content { padding: 10px 14px 104px; max-width: 1060px; margin: 0 auto; }
     .tab-pane { display: none; }
@@ -436,7 +437,7 @@
           <button class="seg-btn active" id="mode-btn-company" onclick="switchWorkspace('company')"><i data-lucide="building-2"></i> บริษัท</button>
           <button class="seg-btn" id="mode-btn-personal" onclick="switchWorkspace('personal')"><i data-lucide="user"></i> ส่วนตัว</button>
         </div>
-        <div class="sync-badge"><span class="sync-dot"></span> Firebase Live</div>
+        <div class="sync-badge"><span class="sync-dot" id="sync-dot"></span> <span id="sync-text">Firebase Live</span></div>
       </div>
 
       <main class="content">
@@ -665,10 +666,39 @@
     window._db = db;
     window._fb = { collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc, getDocs };
 
-    onSnapshot(collection(db, "transactions"), s => { window.state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() })); window.refreshAll(); });
-    onSnapshot(collection(db, "incomes"), s => { window.state.incomes = s.docs.map(d => ({ id: d.id, ...d.data() })); window.refreshAll(); });
-    onSnapshot(collection(db, "reminders"), s => { window.state.reminders = s.docs.map(d => ({ id: d.id, ...d.data() })); window.renderCalendar(); });
-    onSnapshot(collection(db, "notes"), s => { const m = {}; s.docs.forEach(d => { m[d.id] = d.data().text || ""; }); window.state.notes = m; window.renderCalendar(); });
+    const setSyncStatus = (ok, txt) => {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-text");
+      if (dot) dot.classList.toggle("err", !ok);
+      if (label) label.textContent = txt;
+    };
+
+    onSnapshot(collection(db, "transactions"), s => {
+      window.state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      setSyncStatus(true, "Firebase Live");
+      window.refreshAll();
+    }, err => {
+      console.error("tx listener error:", err);
+      setSyncStatus(false, "Sync Error");
+    });
+
+    onSnapshot(collection(db, "incomes"), s => {
+      window.state.incomes = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.refreshAll();
+    });
+
+    onSnapshot(collection(db, "reminders"), s => {
+      window.state.reminders = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.renderCalendar();
+    });
+
+    onSnapshot(collection(db, "notes"), s => {
+      const m = {}; s.docs.forEach(d => { m[d.id] = d.data().text || ""; });
+      window.state.notes = m;
+      window.renderCalendar();
+    });
+
+    // Realtime settings + logo sync across devices (iPhone <-> MacBook)
     onSnapshot(doc(db, "settings", "global"), s => {
       if (s.exists()) {
         const d = s.data();
@@ -678,10 +708,18 @@
           personal: { ...window.state.settings.personal, ...(d.personal || {}) }
         };
         try { localStorage.setItem("wip_settings_cache", JSON.stringify(window.state.settings)); } catch {}
-        window.applyBrandUI(); window.renderSettings();
+        setSyncStatus(true, "Firebase Live");
+        window.applyBrandUI();
+        window.renderSettings();
       } else {
-        setDoc(doc(db, "settings", "global"), window.state.settings).catch(() => {});
+        setDoc(doc(db, "settings", "global"), window.state.settings).catch(e => {
+          console.error("seed settings error:", e);
+          setSyncStatus(false, "Rules Error");
+        });
       }
+    }, err => {
+      console.error("settings listener error:", err);
+      setSyncStatus(false, "Rules Error");
     });
   </script>
 
@@ -734,7 +772,6 @@
       }
     };
 
-    // Load cached settings immediately so logo never flashes or disappears
     try {
       const cached = localStorage.getItem("wip_settings_cache");
       if (cached) {
@@ -747,7 +784,6 @@
       }
     } catch {}
 
-    // REORDERED TABS: ภาพรวม → รายรับ → กรอกรายการ (+) → รอชำระ → ประวัติ → ปฏิทิน → สแกนบิล → ตั้งค่า
     const TABS = [
       { id: "overview", icon: "layout-grid", th: "ภาพรวม", en: "Overview" },
       { id: "income", icon: "trending-up", th: "รายรับ", en: "Income", companyOnly: true },
@@ -764,8 +800,7 @@
     function toast(msg) { const e = document.getElementById("toast"); e.textContent = msg; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2200); }
     window.getYearOptions = () => { const cy = new Date().getFullYear(), a = []; for (let y = cy + 1; y >= cy - 4; y--) a.push({ label: String(y), value: String(y) }); return a; };
 
-    // Compress image to small base64 data URL so Firestore accepts it reliably
-    function compressImage(file, maxSize = 240, quality = 0.8) {
+    function compressImage(file, maxSize = 200, quality = 0.78) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -802,7 +837,6 @@
       renderCalendar();
     });
 
-    // MANUAL REFRESH BUTTON
     window.manualRefresh = async () => {
       const btn = document.getElementById("refresh-btn");
       btn.classList.add("spinning");
@@ -825,7 +859,7 @@
         refreshAll();
         toast("รีเฟรชข้อมูลล่าสุดแล้ว");
       } catch (e) {
-        toast("รีเฟรชไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต"));
+        toast("รีเฟรชไม่สำเร็จ: " + (e.message || "ตรวจสอบ Rules/อินเทอร์เน็ต"));
       } finally {
         setTimeout(() => btn.classList.remove("spinning"), 500);
       }
@@ -1208,7 +1242,7 @@
       } catch (err) { document.getElementById("scan-status").textContent = "Error: " + err.message; }
     };
 
-    // ============ SETTINGS (SAFE SAVE + LOCAL CACHE + IMAGE COMPRESS) ============
+    // ============ SETTINGS (REALTIME CLOUD SYNC) ============
     window.renderSettings = () => {
       const cfg = state.settings[state.workspace];
       document.getElementById("set-title").value = cfg.title || "";
@@ -1227,13 +1261,13 @@
       try { localStorage.setItem("wip_settings_cache", JSON.stringify(state.settings)); } catch {}
       applyBrandUI();
       if (!window._fb || !window._db) {
-        toast("บันทึกในเครื่องแล้ว (รอเชื่อมต่อ Firebase)");
+        toast("กำลังรอเชื่อมต่อ Firebase...");
         return;
       }
       try {
         await window._fb.setDoc(window._fb.doc(window._db, "settings", "global"), state.settings);
       } catch (e) {
-        toast("อัปโหลดขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบ Rules"));
+        toast("ซิงค์ขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบ Rules"));
         throw e;
       }
     }
@@ -1247,23 +1281,19 @@
         if (p1.length === 4) state.settings.pinApp = p1;
         if (p2.length === 4) state.settings.pinPersonal = p2;
         await persistSettings();
-        toast("บันทึกข้อมูลทั่วไปเรียบร้อยแล้ว");
-      } catch (e) {
-        console.error(e);
-      }
+        toast("บันทึกและซิงค์ทุกเครื่องเรียบร้อยแล้ว");
+      } catch (e) { console.error(e); }
     };
 
     window.uploadBrandLogo = async (e) => {
       const f = e.target.files[0]; if (!f) return;
       try {
-        toast("กำลังย่อรูปและบันทึกโลโก้...");
-        const dataUrl = await compressImage(f, 240, 0.8);
+        toast("กำลังย่อรูปและซิงค์ขึ้น Firebase...");
+        const dataUrl = await compressImage(f, 200, 0.78);
         state.settings[state.workspace].logo = dataUrl;
         await persistSettings();
-        toast("อัปเดตและบันทึกโลโก้เรียบร้อย");
-      } catch (err) {
-        console.error(err);
-      }
+        toast("อัปเดตและซิงค์โลโก้ทุกเครื่องแล้ว");
+      } catch (err) { console.error(err); }
     };
 
     window.addSubItemSetting = async () => { const n = document.getElementById("new-sub-name").value.trim(), c = document.getElementById("new-cat-name").value.trim(); if (!n || !c) return; state.settings[state.workspace].subItems.push({ name: n, category: c }); document.getElementById("new-sub-name").value = ""; document.getElementById("new-cat-name").value = ""; await persistSettings(); renderSettings(); toast("เพิ่มรายการย่อยแล้ว"); };
@@ -1273,10 +1303,9 @@
     window.addBankSetting = async () => {
       const n = document.getElementById("new-bank-name").value.trim(); if (!n) return;
       const f = document.getElementById("new-bank-logo").files[0];
-      const logo = f ? await compressImage(f, 120, 0.8) : "";
+      const logo = f ? await compressImage(f, 120, 0.78) : "";
       state.settings[state.workspace].banks.push({ name: n, logo });
-      document.getElementById("new-bank-name").value = "";
-      document.getElementById("new-bank-logo").value = "";
+      document.getElementById("new-bank-name").value = ""; document.getElementById("new-bank-logo").value = "";
       await persistSettings(); renderSettings(); toast("เพิ่มธนาคารแล้ว");
     };
     window.delBank = async (i) => { state.settings[state.workspace].banks.splice(i, 1); await persistSettings(); renderSettings(); };
