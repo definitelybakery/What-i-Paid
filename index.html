@@ -118,33 +118,36 @@
     .top-header {
       position: fixed; top: 0; left: var(--sidebar-w); right: 0; z-index: 35;
       background: #ffffff; border-bottom: 1px solid var(--border);
-      padding: var(--safe-top) 14px 0; height: calc(var(--header-h) + var(--safe-top));
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: var(--safe-top) 12px 0; height: calc(var(--header-h) + var(--safe-top));
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .main-wrap.expanded .top-header { left: 0; }
-    .header-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .menu-toggle-btn, .icon-btn {
       width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
       background: #fff; color: var(--text); display: flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
     }
     .icon-btn svg { width: 15px; height: 15px; }
-    .header-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; }
+    .icon-btn.spinning svg { animation: spin 0.7s linear; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .header-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; }
     .header-titles { min-width: 0; }
     .header-title {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.25;
+      line-height: 1.2;
       color: #111827;
     }
-    .header-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .today-pill { text-align: right; cursor: pointer; padding: 3px 9px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
-    .today-pill-label { font-size: 9.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
-    .today-pill-amt { font-size: 12.5px; font-weight: 600; line-height: 1.15; color: #111827; }
+    .header-sub { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .today-pill { text-align: right; cursor: pointer; padding: 3px 8px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
+    .today-pill-label { font-size: 9px; color: var(--text-muted); display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+    .today-pill-amt { font-size: 12px; font-weight: 600; line-height: 1.15; color: #111827; }
 
     /* MODE BAR */
     .mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px 2px; max-width: 1060px; margin: 0 auto; }
@@ -185,7 +188,7 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
-    /* FORMS & B&W CUSTOM PICKER TRIGGER */
+    /* FORMS */
     .form-group { margin-bottom: 10px; min-width: 0; }
     .form-label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; }
     .form-control, textarea, input[type="date"], input[type="month"] {
@@ -223,29 +226,31 @@
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* B&W BOTTOM SHEET PICKER — FIXED HEIGHT */
+    /* B&W PICKER — NARROW, CENTERED, FIXED HEIGHT */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.42); z-index: 300;
-      display: none; align-items: flex-end; justify-content: center;
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
     }
     .sheet-backdrop.show { display: flex; }
     .sheet-box {
       background: #ffffff;
-      width: 100%;
-      max-width: 520px;
-      height: 72vh;
-      border-radius: 20px 20px 0 0;
-      padding: 14px 16px calc(16px + var(--safe-bottom));
+      width: calc(100% - 16px);
+      max-width: 390px;
+      height: 66vh;
+      border-radius: 20px;
+      padding: 14px 14px 16px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      animation: slideUp 0.18s ease;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+      animation: popIn 0.16s ease;
     }
-    @keyframes slideUp { from { transform: translateY(24px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes popIn { from { transform: scale(0.95); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
     .sheet-head {
       display: flex; align-items: center; justify-content: space-between;
       padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
-      font-size: 14px; font-weight: 600; color: #111827; flex-shrink: 0;
+      font-size: 13.5px; font-weight: 600; color: #111827; flex-shrink: 0;
     }
     .sheet-cats {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
@@ -254,23 +259,23 @@
     .sheet-cats::-webkit-scrollbar { display: none; }
     .sheet-cat-chip {
       border: 1px solid #d1d5db; background: #fff; color: #111827;
-      padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 500;
+      padding: 4px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 500;
       white-space: nowrap; cursor: pointer; font-family: inherit;
     }
     .sheet-cat-chip.active { background: #111827; color: #fff; border-color: #111827; }
     .sheet-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px; }
     .sheet-option {
-      width: 100%; padding: 11px 12px; border-radius: 11px;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: #fff; color: #111827;
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; text-align: left;
+      font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; text-align: left;
     }
     .sheet-option:active { background: #f3f4f6; }
     .sheet-option.selected { background: #111827; color: #fff; border-color: #111827; }
-    .sheet-option .opt-sub { font-size: 11px; color: #6b7280; }
+    .sheet-option .opt-sub { font-size: 10.5px; color: #6b7280; }
     .sheet-option.selected .opt-sub { color: #d1d5db; }
 
-    /* LISTS & MISC */
+    /* LISTS */
     .alert-banner {
       background: #fff; border: 1px solid var(--border); border-left: 2.5px solid #111827;
       border-radius: 11px; padding: 10px 12px; display: flex; align-items: flex-start;
@@ -314,50 +319,24 @@
     .cal-day.selected .cal-dot { background: #fff; }
     .cal-dot.remind { background: var(--danger); }
 
-    /* FLOATING BOTTOM NAV — EXACTLY 5 VISIBLE TABS + HORIZONTAL SCROLL */
+    /* FLOATING BOTTOM NAV — EXACTLY 5 VISIBLE TABS */
     .bottom-nav-wrap {
-      display: none;
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: calc(8px + var(--safe-bottom));
-      z-index: 50;
-      justify-content: center;
-      pointer-events: none;
+      display: none; position: fixed; left: 10px; right: 10px;
+      bottom: calc(8px + var(--safe-bottom)); z-index: 50; justify-content: center; pointer-events: none;
     }
     .bottom-nav {
-      pointer-events: auto;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      box-shadow: var(--shadow-float);
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      padding: 5px 6px;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      pointer-events: auto; background: #ffffff; border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: var(--shadow-float);
+      display: flex; align-items: center; gap: 2px; padding: 5px 6px;
+      width: 100%; max-width: 100%; overflow-x: auto; scroll-snap-type: x mandatory;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .bottom-nav::-webkit-scrollbar { display: none; }
     .bnav-item {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      flex: 0 0 calc((100% - 8px) / 5);
-      scroll-snap-align: start;
-      padding: 6px 2px;
-      border-radius: 13px;
-      cursor: pointer;
-      font-family: inherit;
+      border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; flex: 0 0 calc((100% - 8px) / 5); scroll-snap-align: start;
+      padding: 6px 2px; border-radius: 13px; cursor: pointer; font-family: inherit;
     }
     .bnav-item svg { width: 18px; height: 18px; }
     .bnav-item span { font-size: 9.5px; font-weight: 500; white-space: nowrap; }
@@ -373,31 +352,15 @@
     }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* SETTINGS — FORCE PURE BLACK TEXT & ICONS (PREVENT IOS BLUE) */
+    /* SETTINGS BLACK TEXT */
     .set-section { border: 1px solid var(--border); border-radius: 12px; background: #fff; margin-bottom: 8px; overflow: hidden; }
     .set-head {
-      width: 100%;
-      padding: 12px 14px;
-      background: #ffffff;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      font-family: inherit;
-      color: #111827 !important;
-      -webkit-text-fill-color: #111827 !important;
+      width: 100%; padding: 12px 14px; background: #fff; border: none;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit;
+      color: #111827 !important; -webkit-text-fill-color: #111827 !important;
     }
-    .set-head span,
-    .set-head svg {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: #111827 !important;
-      stroke: #111827 !important;
-    }
+    .set-head span, .set-head svg { display: flex; align-items: center; gap: 7px; color: #111827 !important; stroke: #111827 !important; }
     .set-head svg { width: 15px; height: 15px; }
     .set-body { padding: 0 14px 14px; border-top: 1px solid var(--border); display: none; }
     .set-section.open .set-body { display: block; padding-top: 12px; }
@@ -463,6 +426,7 @@
             <div class="today-pill-label" id="header-period-label">วันนี้ <i data-lucide="chevron-down" style="width:10px;height:10px"></i></div>
             <div class="today-pill-amt" id="header-period-amt">฿0</div>
           </div>
+          <button class="icon-btn" id="refresh-btn" onclick="manualRefresh()" title="Refresh"><i data-lucide="refresh-cw"></i></button>
           <button class="icon-btn" onclick="lockAppNow()" title="Lock"><i data-lucide="lock"></i></button>
         </div>
       </header>
@@ -519,7 +483,7 @@
             <button class="alert-close" onclick="this.parentElement.style.display='none'"><i data-lucide="x" style="width:14px;height:14px"></i></button>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title"><i data-lucide="pen-line"></i> กรอกบันทึกรายการ (<span id="add-ws-badge">บริษัท</span>)</div></div>
+            <div class="card-header"><div class="card-title"><i data-lucide="plus-circle"></i> กรอกบันทึกรายการ (<span id="add-ws-badge">บริษัท</span>)</div></div>
             <div class="form-group">
               <label class="form-label">วันที่บันทึก</label>
               <input type="date" id="add-date-company" class="form-control" />
@@ -597,11 +561,15 @@
             <div class="set-body">
               <div class="form-group"><label class="form-label">ชื่อหัวแอป (รายจ่ายของ...)</label><input type="text" id="set-title" class="form-control" /></div>
               <div class="form-group"><label class="form-label">อัปโหลดโลโก้ (รองรับ PNG พื้นใส)</label><input type="file" id="set-logo-file" accept="image/*" class="form-control" onchange="uploadBrandLogo(event)" /></div>
+              <div id="set-logo-preview-wrap" style="margin-bottom:10px;display:flex;align-items:center;gap:10px">
+                <img id="set-logo-preview" src="https://lh3.googleusercontent.com/d/1ij-vXM9rSr_ZKHq-AwM6Cm1NaQS9Pg0c" style="width:42px;height:42px;border-radius:50%;object-fit:contain;border:1px solid var(--border)" />
+                <span class="muted">ตัวอย่างโลโก้ปัจจุบัน</span>
+              </div>
               <div class="grid-2">
                 <div class="form-group"><label class="form-label">PIN เข้าแอป (ชั้น 1 / บริษัท)</label><input type="password" maxlength="4" id="set-pin-app" class="form-control" /></div>
                 <div class="form-group"><label class="form-label">PIN โหมดส่วนตัว (ชั้น 2)</label><input type="password" maxlength="4" id="set-pin-personal" class="form-control" /></div>
               </div>
-              <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">บันทึกข้อมูลทั่วไป</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">บันทึกข้อมูลทั่วไป</button>
             </div>
           </div>
           <div class="set-section">
@@ -647,7 +615,7 @@
 
   <div class="bottom-nav-wrap"><nav class="bottom-nav" id="bottom-nav"></nav></div>
 
-  <!-- B&W CUSTOM BOTTOM SHEET PICKER (Fixed Height) -->
+  <!-- B&W CUSTOM PICKER (Narrow Centered Card) -->
   <div class="sheet-backdrop" id="picker-sheet" onclick="if(event.target===this)closeSheet()">
     <div class="sheet-box">
       <div class="sheet-head"><span id="sheet-title">เลือก</span><button class="alert-close" onclick="closeSheet()"><i data-lucide="x"></i></button></div>
@@ -682,7 +650,7 @@
   <!-- FIREBASE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDjfCMIdqp-R3UIyX8_4tEs2xW1A5W2u9M",
@@ -695,7 +663,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     window._db = db;
-    window._fb = { collection, doc, setDoc, addDoc, updateDoc, deleteDoc };
+    window._fb = { collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc, getDocs };
 
     onSnapshot(collection(db, "transactions"), s => { window.state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() })); window.refreshAll(); });
     onSnapshot(collection(db, "incomes"), s => { window.state.incomes = s.docs.map(d => ({ id: d.id, ...d.data() })); window.refreshAll(); });
@@ -704,9 +672,16 @@
     onSnapshot(doc(db, "settings", "global"), s => {
       if (s.exists()) {
         const d = s.data();
-        window.state.settings = { ...window.state.settings, ...d, company: { ...window.state.settings.company, ...(d.company || {}) }, personal: { ...window.state.settings.personal, ...(d.personal || {}) } };
+        window.state.settings = {
+          ...window.state.settings, ...d,
+          company: { ...window.state.settings.company, ...(d.company || {}) },
+          personal: { ...window.state.settings.personal, ...(d.personal || {}) }
+        };
+        try { localStorage.setItem("wip_settings_cache", JSON.stringify(window.state.settings)); } catch {}
         window.applyBrandUI(); window.renderSettings();
-      } else { setDoc(doc(db, "settings", "global"), window.state.settings); }
+      } else {
+        setDoc(doc(db, "settings", "global"), window.state.settings).catch(() => {});
+      }
     });
   </script>
 
@@ -759,10 +734,24 @@
       }
     };
 
+    // Load cached settings immediately so logo never flashes or disappears
+    try {
+      const cached = localStorage.getItem("wip_settings_cache");
+      if (cached) {
+        const d = JSON.parse(cached);
+        window.state.settings = {
+          ...window.state.settings, ...d,
+          company: { ...window.state.settings.company, ...(d.company || {}) },
+          personal: { ...window.state.settings.personal, ...(d.personal || {}) }
+        };
+      }
+    } catch {}
+
+    // REORDERED TABS: ภาพรวม → รายรับ → กรอกรายการ (+) → รอชำระ → ประวัติ → ปฏิทิน → สแกนบิล → ตั้งค่า
     const TABS = [
       { id: "overview", icon: "layout-grid", th: "ภาพรวม", en: "Overview" },
-      { id: "add", icon: "pen-line", th: "กรอกรายการ", en: "Add" },
       { id: "income", icon: "trending-up", th: "รายรับ", en: "Income", companyOnly: true },
+      { id: "add", icon: "plus-circle", th: "กรอกรายการ", en: "Add" },
       { id: "pending", icon: "clock", th: "รอชำระ", en: "Pending" },
       { id: "history", icon: "history", th: "ประวัติ", en: "History" },
       { id: "calendar", icon: "calendar", th: "ปฏิทิน", en: "Calendar" },
@@ -772,8 +761,30 @@
 
     function toISODate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
     function fmtMoney(n) { return "฿" + Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
-    function toast(msg) { const e = document.getElementById("toast"); e.textContent = msg; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2000); }
+    function toast(msg) { const e = document.getElementById("toast"); e.textContent = msg; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2200); }
     window.getYearOptions = () => { const cy = new Date().getFullYear(), a = []; for (let y = cy + 1; y >= cy - 4; y--) a.push({ label: String(y), value: String(y) }); return a; };
+
+    // Compress image to small base64 data URL so Firestore accepts it reliably
+    function compressImage(file, maxSize = 240, quality = 0.8) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+            else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/png", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
@@ -791,18 +802,46 @@
       renderCalendar();
     });
 
-    // ============ B&W CUSTOM BOTTOM SHEET PICKERS ============
+    // MANUAL REFRESH BUTTON
+    window.manualRefresh = async () => {
+      const btn = document.getElementById("refresh-btn");
+      btn.classList.add("spinning");
+      try {
+        if (window._fb && window._db) {
+          const [txSnap, incSnap, setSnap] = await Promise.all([
+            window._fb.getDocs(window._fb.collection(window._db, "transactions")),
+            window._fb.getDocs(window._fb.collection(window._db, "incomes")),
+            window._fb.getDoc(window._fb.doc(window._db, "settings", "global"))
+          ]);
+          state.transactions = txSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          state.incomes = incSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (setSnap.exists()) {
+            const d = setSnap.data();
+            state.settings = { ...state.settings, ...d, company: { ...state.settings.company, ...(d.company || {}) }, personal: { ...state.settings.personal, ...(d.personal || {}) } };
+            try { localStorage.setItem("wip_settings_cache", JSON.stringify(state.settings)); } catch {}
+          }
+        }
+        applyBrandUI();
+        refreshAll();
+        toast("รีเฟรชข้อมูลล่าสุดแล้ว");
+      } catch (e) {
+        toast("รีเฟรชไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต"));
+      } finally {
+        setTimeout(() => btn.classList.remove("spinning"), 500);
+      }
+    };
+
+    // ============ B&W CUSTOM PICKER ============
     window.closeSheet = () => document.getElementById("picker-sheet").classList.remove("show");
 
     window.openSimplePicker = (title, options, currentVal, onSelect) => {
       document.getElementById("sheet-title").textContent = title;
-      const catsEl = document.getElementById("sheet-cats");
-      catsEl.style.display = "none";
+      document.getElementById("sheet-cats").style.display = "none";
       const listEl = document.getElementById("sheet-list");
       listEl.innerHTML = options.map(o => `
         <button type="button" class="sheet-option ${o.value === currentVal ? "selected" : ""}" data-val="${encodeURIComponent(o.value)}">
           <span>${o.label}</span>
-          ${o.value === currentVal ? `<i data-lucide="check" style="width:15px;height:15px"></i>` : ""}
+          ${o.value === currentVal ? `<i data-lucide="check" style="width:14px;height:14px"></i>` : ""}
         </button>`).join("");
       listEl.querySelectorAll(".sheet-option").forEach(btn => {
         btn.onclick = () => { onSelect(decodeURIComponent(btn.dataset.val)); closeSheet(); };
@@ -816,32 +855,27 @@
       const items = state.settings[ws].subItems || [];
       const cats = ["ทั้งหมด", ...Array.from(new Set(items.map(i => i.category)))];
       let activeCat = "ทั้งหมด";
-
-      document.getElementById("sheet-title").textContent = "เลือกรายการย่อย / ตัวเลือกด่วน";
+      document.getElementById("sheet-title").textContent = "เลือกรายการย่อย";
       const catsEl = document.getElementById("sheet-cats");
       catsEl.style.display = "flex";
-
       const renderSheet = () => {
         catsEl.innerHTML = cats.map(c => `<button type="button" class="sheet-cat-chip ${c === activeCat ? "active" : ""}" data-cat="${encodeURIComponent(c)}">${c}</button>`).join("");
         catsEl.querySelectorAll(".sheet-cat-chip").forEach(cb => {
           cb.onclick = () => { activeCat = decodeURIComponent(cb.dataset.cat); renderSheet(); };
         });
-
         const filtered = activeCat === "ทั้งหมด" ? items : items.filter(i => i.category === activeCat);
         const curName = card.dataset.subItem || "";
         const listEl = document.getElementById("sheet-list");
         listEl.innerHTML = filtered.map(i => `
           <button type="button" class="sheet-option ${i.name === curName ? "selected" : ""}">
             <div><div>${i.name}</div><div class="opt-sub">${i.category}</div></div>
-            ${i.name === curName ? `<i data-lucide="check" style="width:15px;height:15px"></i>` : ""}
+            ${i.name === curName ? `<i data-lucide="check" style="width:14px;height:14px"></i>` : ""}
           </button>`).join("");
         listEl.querySelectorAll(".sheet-option").forEach((ob, idx) => {
           ob.onclick = () => {
             const chosen = filtered[idx];
-            card.dataset.subItem = chosen.name;
-            card.dataset.category = chosen.category;
-            btn.classList.remove("placeholder");
-            btn.querySelector("span").textContent = chosen.name;
+            card.dataset.subItem = chosen.name; card.dataset.category = chosen.category;
+            btn.classList.remove("placeholder"); btn.querySelector("span").textContent = chosen.name;
             card.querySelector(".e-cat").value = chosen.category;
             closeSheet();
           };
@@ -854,55 +888,29 @@
 
     window.openStatusPicker = (btn) => {
       const card = btn.closest(".entry-item-card");
-      const opts = [
-        { label: "ชำระเรียบร้อย", value: "paid" },
-        { label: "รอการชำระ", value: "pending" },
-        { label: "ชำระไปบางส่วน", value: "partial" }
-      ];
+      const opts = [{ label: "ชำระเรียบร้อย", value: "paid" }, { label: "รอการชำระ", value: "pending" }, { label: "ชำระไปบางส่วน", value: "partial" }];
       openSimplePicker("สถานะการชำระ", opts, card.dataset.status || "", (val) => {
         card.dataset.status = val;
-        const found = opts.find(o => o.value === val);
-        btn.classList.remove("placeholder");
-        btn.querySelector("span").textContent = found.label;
+        btn.classList.remove("placeholder"); btn.querySelector("span").textContent = opts.find(o => o.value === val).label;
         card.querySelector(".e-partial-wrap").style.display = val === "partial" ? "block" : "none";
       });
     };
-
     window.openMethodPicker = (btn, ws) => {
       const card = btn.closest(".entry-item-card");
-      const opts = state.settings[ws].methods.map(m => ({ label: m, value: m }));
-      openSimplePicker("ช่องทางการจ่ายเงิน", opts, card.dataset.method || "", (val) => {
-        card.dataset.method = val;
-        btn.classList.remove("placeholder");
-        btn.querySelector("span").textContent = val;
+      openSimplePicker("ช่องทางการจ่ายเงิน", state.settings[ws].methods.map(m => ({ label: m, value: m })), card.dataset.method || "", (val) => {
+        card.dataset.method = val; btn.classList.remove("placeholder"); btn.querySelector("span").textContent = val;
       });
     };
-
     window.openBankPicker = (btn, ws) => {
       const card = btn.closest(".entry-item-card");
-      const opts = state.settings[ws].banks.map(b => ({ label: b.name, value: b.name }));
-      openSimplePicker("ธนาคารที่โอน", opts, card.dataset.bank || "", (val) => {
-        card.dataset.bank = val;
-        btn.classList.remove("placeholder");
-        btn.querySelector("span").textContent = val;
+      openSimplePicker("ธนาคารที่โอน", state.settings[ws].banks.map(b => ({ label: b.name, value: b.name })), card.dataset.bank || "", (val) => {
+        card.dataset.bank = val; btn.classList.remove("placeholder"); btn.querySelector("span").textContent = val;
       });
     };
-
     window.openPayFieldPicker = (type) => {
       const cfg = state.settings[state.workspace];
-      if (type === "method") {
-        openSimplePicker("ช่องทางการจ่ายเงิน", cfg.methods.map(m => ({ label: m, value: m })), state.payMethodVal, v => {
-          state.payMethodVal = v;
-          const b = document.getElementById("pay-method-btn");
-          b.classList.remove("placeholder"); b.querySelector("span").textContent = v;
-        });
-      } else {
-        openSimplePicker("ธนาคารที่โอน", cfg.banks.map(b => ({ label: b.name, value: b.name })), state.payBankVal, v => {
-          state.payBankVal = v;
-          const b = document.getElementById("pay-bank-btn");
-          b.classList.remove("placeholder"); b.querySelector("span").textContent = v;
-        });
-      }
+      if (type === "method") openSimplePicker("ช่องทางการจ่ายเงิน", cfg.methods.map(m => ({ label: m, value: m })), state.payMethodVal, v => { state.payMethodVal = v; const b = document.getElementById("pay-method-btn"); b.classList.remove("placeholder"); b.querySelector("span").textContent = v; });
+      else openSimplePicker("ธนาคารที่โอน", cfg.banks.map(b => ({ label: b.name, value: b.name })), state.payBankVal, v => { state.payBankVal = v; const b = document.getElementById("pay-bank-btn"); b.classList.remove("placeholder"); b.querySelector("span").textContent = v; });
     };
 
     // ============ PIN ============
@@ -910,8 +918,7 @@
       state.pinMode = mode; state.pinBuffer = "";
       document.getElementById("pin-title").textContent = mode === "app" ? "ใส่รหัส PIN เข้าแอป" : "ใส่รหัส PIN ส่วนตัว";
       document.getElementById("pin-cancel-btn").style.visibility = cancellable ? "visible" : "hidden";
-      document.getElementById("pin-error-msg").textContent = "";
-      updatePinDots(false);
+      document.getElementById("pin-error-msg").textContent = ""; updatePinDots(false);
       document.getElementById("pin-overlay").classList.add("show");
     }
     window.pressPin = (d) => {
@@ -976,9 +983,12 @@
     }
     window.applyBrandUI = () => {
       const cfg = state.settings[state.workspace];
+      const logo = cfg.logo || DEFAULT_LOGO;
       document.getElementById("header-title").textContent = cfg.title || "What I Paid";
-      document.getElementById("header-logo").src = cfg.logo || DEFAULT_LOGO;
-      document.getElementById("side-logo-img").src = cfg.logo || DEFAULT_LOGO;
+      document.getElementById("header-logo").src = logo;
+      document.getElementById("side-logo-img").src = logo;
+      const prev = document.getElementById("set-logo-preview");
+      if (prev) prev.src = logo;
       document.getElementById("set-ws-name").textContent = state.workspace === "company" ? "บริษัท" : "ส่วนตัว";
       document.getElementById("company-summary-box").style.display = state.workspace === "company" ? "block" : "none";
       document.getElementById("set-lang-label").textContent = state.settings.lang === "en" ? "English" : "ภาษาไทย";
@@ -1014,90 +1024,51 @@
       else b.style.display = "none";
     }
 
-    // ============ ENTRY BLOCKS (ALL BLANK BY DEFAULT) ============
+    // ============ ENTRY BLOCKS ============
     window.addEntryBlock = (ws) => {
       const box = document.getElementById(`entry-items-${ws}`);
       const idx = box.children.length + 1;
       const div = document.createElement("div");
       div.className = "entry-item-card";
-      div.dataset.subItem = "";
-      div.dataset.category = "";
-      div.dataset.status = "";
-      div.dataset.method = "";
-      div.dataset.bank = "";
+      div.dataset.subItem = ""; div.dataset.category = ""; div.dataset.status = ""; div.dataset.method = ""; div.dataset.bank = "";
       div.innerHTML = `
-        <div class="entry-item-head">
-          <span>รายการที่ ${idx}</span>
-          ${idx > 1 ? `<button class="btn btn-sm btn-danger" onclick="this.closest('.entry-item-card').remove()">ลบ</button>` : ""}
-        </div>
+        <div class="entry-item-head"><span>รายการที่ ${idx}</span>${idx > 1 ? `<button class="btn btn-sm btn-danger" onclick="this.closest('.entry-item-card').remove()">ลบ</button>` : ""}</div>
         <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label">รายการย่อย / ตัวเลือกด่วน</label>
-            <button type="button" class="picker-trigger placeholder" onclick="openSubItemPicker(this,'${ws}')">
-              <span>เลือกรายการย่อย</span><i data-lucide="chevron-down"></i>
-            </button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">หมวดหมู่ (อัตโนมัติ)</label>
-            <input type="text" class="e-cat form-control" readonly placeholder="ขึ้นอัตโนมัติเมื่อเลือก" />
-          </div>
+          <div class="form-group"><label class="form-label">รายการย่อย / ตัวเลือกด่วน</label><button type="button" class="picker-trigger placeholder" onclick="openSubItemPicker(this,'${ws}')"><span>เลือกรายการย่อย</span><i data-lucide="chevron-down"></i></button></div>
+          <div class="form-group"><label class="form-label">หมวดหมู่ (อัตโนมัติ)</label><input type="text" class="e-cat form-control" readonly placeholder="ขึ้นอัตโนมัติเมื่อเลือก" /></div>
         </div>
         <div class="form-group"><label class="form-label">คำอธิบายรายละเอียด</label><input type="text" class="e-desc form-control" placeholder="รายละเอียดเพิ่มเติม..." /></div>
         <div class="grid-2">
           <div class="form-group"><label class="form-label">จำนวนเงินเต็ม (บาท)</label><input type="number" class="e-full form-control" placeholder="0.00" step="0.01" /></div>
-          <div class="form-group">
-            <label class="form-label">สถานะการชำระ</label>
-            <button type="button" class="picker-trigger placeholder" onclick="openStatusPicker(this)">
-              <span>เลือกสถานะการชำระ</span><i data-lucide="chevron-down"></i>
-            </button>
-          </div>
+          <div class="form-group"><label class="form-label">สถานะการชำระ</label><button type="button" class="picker-trigger placeholder" onclick="openStatusPicker(this)"><span>เลือกสถานะการชำระ</span><i data-lucide="chevron-down"></i></button></div>
         </div>
         <div class="form-group e-partial-wrap" style="display:none"><label class="form-label">ยอดที่ชำระไปก่อน (บาท)</label><input type="number" class="e-paid form-control" placeholder="0.00" step="0.01" /></div>
         <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label">ช่องทางการจ่ายเงิน</label>
-            <button type="button" class="picker-trigger placeholder" onclick="openMethodPicker(this,'${ws}')">
-              <span>เลือกช่องทางการจ่าย</span><i data-lucide="chevron-down"></i>
-            </button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">ธนาคารที่โอน</label>
-            <button type="button" class="picker-trigger placeholder" onclick="openBankPicker(this,'${ws}')">
-              <span>เลือกธนาคารที่โอน</span><i data-lucide="chevron-down"></i>
-            </button>
-          </div>
+          <div class="form-group"><label class="form-label">ช่องทางการจ่ายเงิน</label><button type="button" class="picker-trigger placeholder" onclick="openMethodPicker(this,'${ws}')"><span>เลือกช่องทางการจ่าย</span><i data-lucide="chevron-down"></i></button></div>
+          <div class="form-group"><label class="form-label">ธนาคารที่โอน</label><button type="button" class="picker-trigger placeholder" onclick="openBankPicker(this,'${ws}')"><span>เลือกธนาคารที่โอน</span><i data-lucide="chevron-down"></i></button></div>
         </div>`;
-      box.appendChild(div);
-      lucide.createIcons();
+      box.appendChild(div); lucide.createIcons();
     };
 
     window.saveEntries = async () => {
-      const ws = state.workspace;
-      const date = document.getElementById(`add-date-${ws}`).value || toISODate(new Date());
+      const ws = state.workspace, date = document.getElementById(`add-date-${ws}`).value || toISODate(new Date());
       const cards = document.querySelectorAll(`#entry-items-${ws} .entry-item-card`);
       let saved = 0;
       for (const c of cards) {
-        const subItem = c.dataset.subItem || "";
-        const category = c.dataset.category || "";
-        const fullAmount = Number(c.querySelector(".e-full").value || 0);
-        const status = c.dataset.status || "";
+        const subItem = c.dataset.subItem || "", category = c.dataset.category || "";
+        const fullAmount = Number(c.querySelector(".e-full").value || 0), status = c.dataset.status || "";
         if (!subItem || fullAmount <= 0 || !status) continue;
         const paidAmount = status === "paid" ? fullAmount : status === "partial" ? Number(c.querySelector(".e-paid").value || 0) : 0;
         await window._fb.addDoc(window._fb.collection(window._db, "transactions"), {
           workspace: ws, date, actualDate: date, subItem, category,
           description: c.querySelector(".e-desc").value.trim(), fullAmount, paidAmount,
           remainingAmount: Math.max(0, fullAmount - paidAmount), status,
-          method: c.dataset.method || "", bank: c.dataset.bank || "",
-          deleted: false, createdAt: Date.now()
+          method: c.dataset.method || "", bank: c.dataset.bank || "", deleted: false, createdAt: Date.now()
         });
         saved++;
       }
-      if (saved > 0) {
-        toast(`บันทึกแล้ว ${saved} รายการ`);
-        document.getElementById(`entry-items-${ws}`).innerHTML = "";
-        addEntryBlock(ws);
-        switchTab("overview");
-      } else toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
+      if (saved > 0) { toast(`บันทึกแล้ว ${saved} รายการ`); document.getElementById(`entry-items-${ws}`).innerHTML = ""; addEntryBlock(ws); switchTab("overview"); }
+      else toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
     };
 
     // ============ OVERVIEW & CHARTS ============
@@ -1236,9 +1207,12 @@
         const data = await res.json(); document.getElementById("scan-status").textContent = "เสร็จแล้ว!"; document.getElementById("scan-result-box").innerHTML = `<pre style="background:#f9fafb;padding:10px;border-radius:8px;font-size:11px;overflow:auto">${data?.candidates?.[0]?.content?.parts?.[0]?.text || ""}</pre>`;
       } catch (err) { document.getElementById("scan-status").textContent = "Error: " + err.message; }
     };
+
+    // ============ SETTINGS (SAFE SAVE + LOCAL CACHE + IMAGE COMPRESS) ============
     window.renderSettings = () => {
       const cfg = state.settings[state.workspace];
       document.getElementById("set-title").value = cfg.title || "";
+      document.getElementById("set-logo-preview").src = cfg.logo || DEFAULT_LOGO;
       document.getElementById("set-pin-app").value = state.settings.pinApp || "";
       document.getElementById("set-pin-personal").value = state.settings.pinPersonal || "";
       document.getElementById("set-lang-label").textContent = state.settings.lang === "en" ? "English" : "ภาษาไทย";
@@ -1248,16 +1222,65 @@
       document.getElementById("set-banks-list").innerHTML = cfg.banks.map((b, i) => `<div class="tx-row" style="padding:6px 0"><span style="display:flex;align-items:center;gap:6px">${b.logo ? `<img src="${b.logo}" style="width:18px;height:18px;border-radius:50%;object-fit:cover" />` : `<i data-lucide="landmark" style="width:15px;height:15px"></i>`} ${b.name}</span><button class="btn btn-sm btn-danger" onclick="delBank(${i})">ลบ</button></div>`).join("");
       renderTrash(); lucide.createIcons();
     };
-    async function persistSettings() { await window._fb.setDoc(window._fb.doc(window._db, "settings", "global"), state.settings); applyBrandUI(); }
-    window.saveGeneralSettings = async () => { state.settings[state.workspace].title = document.getElementById("set-title").value.trim(); const p1 = document.getElementById("set-pin-app").value.trim(), p2 = document.getElementById("set-pin-personal").value.trim(); if (p1.length === 4) state.settings.pinApp = p1; if (p2.length === 4) state.settings.pinPersonal = p2; await persistSettings(); toast("บันทึกแล้ว"); };
-    window.uploadBrandLogo = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { state.settings[state.workspace].logo = r.result; await persistSettings(); toast("อัปเดตโลโก้แล้ว"); }; r.readAsDataURL(f); };
-    window.addSubItemSetting = async () => { const n = document.getElementById("new-sub-name").value.trim(), c = document.getElementById("new-cat-name").value.trim(); if (!n || !c) return; state.settings[state.workspace].subItems.push({ name: n, category: c }); document.getElementById("new-sub-name").value = ""; document.getElementById("new-cat-name").value = ""; await persistSettings(); renderSettings(); };
+
+    async function persistSettings() {
+      try { localStorage.setItem("wip_settings_cache", JSON.stringify(state.settings)); } catch {}
+      applyBrandUI();
+      if (!window._fb || !window._db) {
+        toast("บันทึกในเครื่องแล้ว (รอเชื่อมต่อ Firebase)");
+        return;
+      }
+      try {
+        await window._fb.setDoc(window._fb.doc(window._db, "settings", "global"), state.settings);
+      } catch (e) {
+        toast("อัปโหลดขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบ Rules"));
+        throw e;
+      }
+    }
+
+    window.saveGeneralSettings = async () => {
+      try {
+        const newTitle = document.getElementById("set-title").value.trim();
+        if (newTitle) state.settings[state.workspace].title = newTitle;
+        const p1 = document.getElementById("set-pin-app").value.trim();
+        const p2 = document.getElementById("set-pin-personal").value.trim();
+        if (p1.length === 4) state.settings.pinApp = p1;
+        if (p2.length === 4) state.settings.pinPersonal = p2;
+        await persistSettings();
+        toast("บันทึกข้อมูลทั่วไปเรียบร้อยแล้ว");
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    window.uploadBrandLogo = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        toast("กำลังย่อรูปและบันทึกโลโก้...");
+        const dataUrl = await compressImage(f, 240, 0.8);
+        state.settings[state.workspace].logo = dataUrl;
+        await persistSettings();
+        toast("อัปเดตและบันทึกโลโก้เรียบร้อย");
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    window.addSubItemSetting = async () => { const n = document.getElementById("new-sub-name").value.trim(), c = document.getElementById("new-cat-name").value.trim(); if (!n || !c) return; state.settings[state.workspace].subItems.push({ name: n, category: c }); document.getElementById("new-sub-name").value = ""; document.getElementById("new-cat-name").value = ""; await persistSettings(); renderSettings(); toast("เพิ่มรายการย่อยแล้ว"); };
     window.delSubItem = async (i) => { state.settings[state.workspace].subItems.splice(i, 1); await persistSettings(); renderSettings(); };
-    window.addPaymentMethod = async () => { const n = document.getElementById("new-method-name").value.trim(); if (!n) return; state.settings[state.workspace].methods.push(n); document.getElementById("new-method-name").value = ""; await persistSettings(); renderSettings(); };
+    window.addPaymentMethod = async () => { const n = document.getElementById("new-method-name").value.trim(); if (!n) return; state.settings[state.workspace].methods.push(n); document.getElementById("new-method-name").value = ""; await persistSettings(); renderSettings(); toast("เพิ่มช่องทางแล้ว"); };
     window.delMethod = async (i) => { state.settings[state.workspace].methods.splice(i, 1); await persistSettings(); renderSettings(); };
-    window.addBankSetting = async () => { const n = document.getElementById("new-bank-name").value.trim(); if (!n) return; const f = document.getElementById("new-bank-logo").files[0]; if (f) { const r = new FileReader(); r.onload = async () => { state.settings[state.workspace].banks.push({ name: n, logo: r.result }); document.getElementById("new-bank-name").value = ""; await persistSettings(); renderSettings(); }; r.readAsDataURL(f); } else { state.settings[state.workspace].banks.push({ name: n, logo: "" }); document.getElementById("new-bank-name").value = ""; await persistSettings(); renderSettings(); } };
+    window.addBankSetting = async () => {
+      const n = document.getElementById("new-bank-name").value.trim(); if (!n) return;
+      const f = document.getElementById("new-bank-logo").files[0];
+      const logo = f ? await compressImage(f, 120, 0.8) : "";
+      state.settings[state.workspace].banks.push({ name: n, logo });
+      document.getElementById("new-bank-name").value = "";
+      document.getElementById("new-bank-logo").value = "";
+      await persistSettings(); renderSettings(); toast("เพิ่มธนาคารแล้ว");
+    };
     window.delBank = async (i) => { state.settings[state.workspace].banks.splice(i, 1); await persistSettings(); renderSettings(); };
-    window.changeLanguage = async (l) => { state.settings.lang = l; await persistSettings(); renderNavs(); };
+    window.changeLanguage = async (l) => { state.settings.lang = l; await persistSettings(); renderNavs(); toast("เปลี่ยนภาษาแล้ว"); };
     window.saveGeminiKey = async () => { state.settings.geminiKey = document.getElementById("set-gemini-key").value.trim(); await persistSettings(); toast("บันทึก Key แล้ว"); };
     window.renderTrash = () => { const list = state.transactions.filter(t => t.deleted && t.workspace === state.workspace); document.getElementById("trash-list").innerHTML = list.length ? list.map(t => `<div class="tx-row" style="padding:6px 0"><div><strong>${t.subItem}</strong> <span class="muted">${fmtMoney(t.fullAmount)}</span></div><div style="display:flex;gap:5px"><button class="btn btn-sm" onclick="restoreTx('${t.id}')">กู้คืน</button><button class="btn btn-sm btn-danger" onclick="hardDeleteTx('${t.id}')">ลบถาวร</button></div></div>`).join("") : `<div class="muted">ถังขยะว่างเปล่า</div>`; };
     window.restoreTx = async (id) => { await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: false }); toast("กู้คืนแล้ว"); };
