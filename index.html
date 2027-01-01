@@ -174,7 +174,7 @@
     .card-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
     .card-title svg { width: 14px; height: 14px; }
 
-    /* 2x2 KPI GRID (BOTH COMPANY & PERSONAL) */
+    /* 2x2 KPI GRID */
     .kpi-grid-2x2 {
       display: grid; grid-template-columns: repeat(2, 1fr);
       background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
@@ -229,25 +229,16 @@
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* B&W PICKER — NARROW, CENTERED, FIXED HEIGHT */
+    /* B&W PICKER */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.42); z-index: 300;
-      display: none; align-items: center; justify-content: center;
-      padding: 16px;
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .sheet-backdrop.show { display: flex; }
     .sheet-box {
-      background: #ffffff;
-      width: calc(100% - 16px);
-      max-width: 390px;
-      height: 66vh;
-      border-radius: 20px;
-      padding: 14px 14px 16px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
-      animation: popIn 0.16s ease;
+      background: #ffffff; width: calc(100% - 16px); max-width: 390px; height: 66vh;
+      border-radius: 20px; padding: 14px 14px 16px; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.18); animation: popIn 0.16s ease;
     }
     @keyframes popIn { from { transform: scale(0.95); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -325,7 +316,7 @@
     .cal-day.selected .cal-dot { background: #fff; }
     .cal-dot.remind { background: var(--danger); }
 
-    /* FLOATING BOTTOM NAV — EXACTLY 5 VISIBLE TABS */
+    /* FLOATING BOTTOM NAV */
     .bottom-nav-wrap {
       display: none; position: fixed; left: 10px; right: 10px;
       bottom: calc(8px + var(--safe-bottom)); z-index: 50; justify-content: center; pointer-events: none;
@@ -378,7 +369,7 @@
 
     /* SUCCESS CHECKMARK OVERLAY */
     .success-overlay {
-      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.35); z-index: 9500;
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.38); z-index: 9998;
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .success-overlay.show { display: flex; animation: fadeIn 0.15s ease; }
@@ -387,10 +378,10 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); animation: popIn 0.18s ease;
     }
     .success-circle {
-      width: 58px; height: 58px; border-radius: 50%; background: #059669; color: #ffffff;
+      width: 60px; height: 60px; border-radius: 50%; background: #059669; color: #ffffff;
       display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
     }
-    .success-circle svg { width: 30px; height: 30px; stroke-width: 2.5; }
+    .success-circle svg { width: 32px; height: 32px; stroke-width: 2.6; }
     .success-title { font-size: 15px; font-weight: 700; color: #111827; }
     .success-sub { font-size: 12px; color: #6b7280; margin-top: 3px; }
 
@@ -464,7 +455,7 @@
       </div>
 
       <main class="content">
-        <!-- OVERVIEW (UNIFIED 2x2 KPI GRID FOR BOTH COMPANY & PERSONAL) -->
+        <!-- OVERVIEW -->
         <section id="tab-overview" class="tab-pane active">
           <div class="card" style="padding:4px 10px;margin-bottom:10px">
             <div class="search-wrap"><i data-lucide="search"></i><input type="text" id="global-search" class="form-control" placeholder="ค้นหาประวัติรายจ่ายในอดีตและปัจจุบัน..." oninput="renderOverview()" /></div>
@@ -518,8 +509,8 @@
             <div id="entry-items-company"></div>
             <div id="entry-items-personal" style="display:none"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-              <button class="btn" onclick="addEntryBlock(state.workspace)"><i data-lucide="plus"></i> เพิ่มรายการในวันเดียวกัน</button>
-              <button class="btn btn-primary" style="flex:1" onclick="saveEntries()"><i data-lucide="check"></i> บันทึกทั้งหมด</button>
+              <button type="button" class="btn" onclick="addEntryBlock(state.workspace)"><i data-lucide="plus"></i> เพิ่มรายการในวันเดียวกัน</button>
+              <button type="button" class="btn btn-primary" style="flex:1" id="save-entries-btn" onclick="saveEntries()"><i data-lucide="check"></i> บันทึกทั้งหมด</button>
             </div>
           </div>
         </section>
@@ -534,7 +525,7 @@
             </div>
             <div class="form-group"><label class="form-label">แหล่งรายรับ / ชื่อรายการ</label><input type="text" id="inc-title" class="form-control" placeholder="เช่น ยอดขายหน้าร้าน, TikTok Shop, Shopee" /></div>
             <div class="form-group"><label class="form-label">รายละเอียดเพิ่มเติม</label><input type="text" id="inc-desc" class="form-control" placeholder="หมายเหตุ (ถ้ามี)" /></div>
-            <button class="btn btn-primary btn-block" onclick="saveIncome()"><i data-lucide="plus"></i> บันทึกรายรับ</button>
+            <button type="button" class="btn btn-primary btn-block" onclick="saveIncome()"><i data-lucide="plus"></i> บันทึกรายรับ</button>
           </div>
           <div class="card"><div class="card-header"><div class="card-title">ประวัติรายรับบริษัท</div></div><div id="income-list"></div></div>
         </section>
@@ -641,7 +632,7 @@
 
   <div class="bottom-nav-wrap"><nav class="bottom-nav" id="bottom-nav"></nav></div>
 
-  <!-- B&W CUSTOM PICKER (Narrow Centered Card) -->
+  <!-- B&W CUSTOM PICKER -->
   <div class="sheet-backdrop" id="picker-sheet" onclick="if(event.target===this)closeSheet()">
     <div class="sheet-box">
       <div class="sheet-head"><span id="sheet-title">เลือก</span><button class="alert-close" onclick="closeSheet()"><i data-lucide="x"></i></button></div>
@@ -731,7 +722,8 @@
     };
 
     onSnapshot(collection(db, "transactions"), s => {
-      window.state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.state.transactions = remote;
       window.saveLocalCache();
       setSyncStatus(true, "Firebase Live");
       window.refreshAll();
@@ -830,7 +822,6 @@
       }
     };
 
-    // Offline cache helpers — prevent data disappearing when closing/reopening app
     window.saveLocalCache = () => {
       try {
         localStorage.setItem("wip_tx_cache", JSON.stringify(state.transactions));
@@ -850,7 +841,6 @@
       if (cInc) window.state.incomes = JSON.parse(cInc) || [];
     } catch {}
 
-    // Numbers-only sanitizer for amount inputs
     window.onlyNumber = (el) => {
       let v = el.value.replace(/[^0-9.]/g, "");
       const parts = v.split(".");
@@ -884,13 +874,28 @@
       return `${icon}<span>${name}</span>`;
     }
 
+    let _successTimer = null;
     window.showSuccessPopup = (title = "บันทึกสำเร็จ", sub = "พร้อมกรอกรายการถัดไปได้เลย") => {
       const el = document.getElementById("success-overlay");
+      if (!el) return;
       document.getElementById("success-title").textContent = title;
       document.getElementById("success-sub").textContent = sub;
+      el.style.display = "flex";
       el.classList.add("show");
-      lucide.createIcons();
-      setTimeout(() => el.classList.remove("show"), 1200);
+      if (window.lucide) lucide.createIcons();
+      if (_successTimer) clearTimeout(_successTimer);
+      _successTimer = setTimeout(() => {
+        el.classList.remove("show");
+        el.style.display = "none";
+      }, 1300);
+    };
+
+    window.clearEntryForm = (ws) => {
+      const box = document.getElementById(`entry-items-${ws}`);
+      if (!box) return;
+      box.innerHTML = "";
+      window.addEntryBlock(ws);
+      if (window.lucide) lucide.createIcons();
     };
 
     function compressImage(file, maxSize = 200, quality = 0.78) {
@@ -960,7 +965,7 @@
       }
     };
 
-    // ============ B&W CUSTOM PICKER (WITH BANK LOGOS) ============
+    // ============ B&W CUSTOM PICKER ============
     window.closeSheet = () => document.getElementById("picker-sheet").classList.remove("show");
 
     window.openSimplePicker = (title, options, currentVal, onSelect) => {
@@ -1168,7 +1173,7 @@
       div.className = "entry-item-card";
       div.dataset.subItem = ""; div.dataset.category = ""; div.dataset.status = ""; div.dataset.method = ""; div.dataset.bank = "";
       div.innerHTML = `
-        <div class="entry-item-head"><span>รายการที่ ${idx}</span>${idx > 1 ? `<button class="btn btn-sm btn-danger" onclick="this.closest('.entry-item-card').remove()">ลบ</button>` : ""}</div>
+        <div class="entry-item-head"><span>รายการที่ ${idx}</span>${idx > 1 ? `<button type="button" class="btn btn-sm btn-danger" onclick="this.closest('.entry-item-card').remove()">ลบ</button>` : ""}</div>
         <div class="grid-2">
           <div class="form-group"><label class="form-label">รายการย่อย / ตัวเลือกด่วน</label><button type="button" class="picker-trigger placeholder" onclick="openSubItemPicker(this,'${ws}')"><span class="pt-val">เลือกรายการย่อย</span><i data-lucide="chevron-down"></i></button></div>
           <div class="form-group"><label class="form-label">หมวดหมู่ (อัตโนมัติ)</label><input type="text" class="e-cat form-control" readonly placeholder="ขึ้นอัตโนมัติเมื่อเลือก" /></div>
@@ -1186,25 +1191,38 @@
       box.appendChild(div); lucide.createIcons();
     };
 
+    // ============ SAVE ENTRIES (FIXED: NO DUPLICATE PUSH, ALWAYS CLEAR + POPUP) ============
+    let _isSaving = false;
     window.saveEntries = async () => {
+      if (_isSaving) return;
       const ws = state.workspace;
-      const date = document.getElementById(`add-date-${ws}`).value || toISODate(new Date());
+      const dateInput = document.getElementById(`add-date-${ws}`);
+      const date = (dateInput && dateInput.value) ? dateInput.value : toISODate(new Date());
       const cards = document.querySelectorAll(`#entry-items-${ws} .entry-item-card`);
       const itemsToSave = [];
 
       for (const c of cards) {
         const subItem = c.dataset.subItem || "";
         const category = c.dataset.category || "";
-        const fullAmount = Number(c.querySelector(".e-full").value || 0);
+        const fullAmount = Number((c.querySelector(".e-full")?.value || "").replace(/,/g, "") || 0);
         const status = c.dataset.status || "";
         if (!subItem || fullAmount <= 0 || !status) continue;
-        const paidAmount = status === "paid" ? fullAmount : status === "partial" ? Number(c.querySelector(".e-paid").value || 0) : 0;
+        const paidAmount = status === "paid" ? fullAmount : status === "partial" ? Number((c.querySelector(".e-paid")?.value || "").replace(/,/g, "") || 0) : 0;
         itemsToSave.push({
-          workspace: ws, date, actualDate: date, subItem, category,
-          description: c.querySelector(".e-desc").value.trim(),
-          fullAmount, paidAmount, remainingAmount: Math.max(0, fullAmount - paidAmount),
-          status, method: c.dataset.method || "", bank: c.dataset.bank || "",
-          deleted: false, createdAt: Date.now()
+          workspace: ws,
+          date,
+          actualDate: date,
+          subItem,
+          category,
+          description: (c.querySelector(".e-desc")?.value || "").trim(),
+          fullAmount,
+          paidAmount,
+          remainingAmount: Math.max(0, fullAmount - paidAmount),
+          status,
+          method: c.dataset.method || "",
+          bank: c.dataset.bank || "",
+          deleted: false,
+          createdAt: Date.now()
         });
       }
 
@@ -1213,20 +1231,24 @@
         return;
       }
 
+      _isSaving = true;
+      const btn = document.getElementById("save-entries-btn");
+      if (btn) btn.disabled = true;
+
       try {
         for (const payload of itemsToSave) {
-          const ref = await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
-          // Immediately update local state + cache so closing the app right away never loses data
-          state.transactions.push({ id: ref.id, ...payload });
+          await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
         }
-        saveLocalCache();
-        refreshAll();
-        document.getElementById(`entry-items-${ws}`).innerHTML = "";
-        addEntryBlock(ws);
-        window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
+        // ล้างฟอร์มทันทีเพื่อให้กรอกรายการใหม่ต่อได้
+        window.clearEntryForm(ws);
+        // ขึ้นป๊อปอัปติ๊กถูกบันทึกสำเร็จ
+        window.showSuccessPopup("บันทึกข้อมูลสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
       } catch (e) {
-        console.error(e);
+        console.error("saveEntries error:", e);
         toast("บันทึกขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
+      } finally {
+        _isSaving = false;
+        if (btn) btn.disabled = false;
       }
     };
 
@@ -1293,14 +1315,12 @@
       };
       try {
         await window._fb.updateDoc(window._fb.doc(window._db, "transactions", editTxState.id), patch);
-        const idx = state.transactions.findIndex(x => x.id === editTxState.id);
-        if (idx !== -1) state.transactions[idx] = { ...state.transactions[idx], ...patch };
-        saveLocalCache(); refreshAll(); closeModal("edit-modal");
+        closeModal("edit-modal");
         window.showSuccessPopup("แก้ไขสำเร็จ", "อัปเดตข้อมูลเรียบร้อยแล้ว");
       } catch (e) { toast("แก้ไขไม่สำเร็จ: " + (e.message || "")); }
     };
 
-    // ============ OVERVIEW & CHARTS (UNIFIED 2x2 KPI) ============
+    // ============ OVERVIEW & CHARTS ============
     let dailyChartInst = null, monthlyChartInst = null;
     window.renderOverview = () => {
       const q = (document.getElementById("global-search")?.value || "").trim().toLowerCase();
@@ -1386,9 +1406,7 @@
     window.closeModal = (id) => document.getElementById(id).classList.remove("show");
     window.softDeleteTx = async (id) => {
       await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: true });
-      const idx = state.transactions.findIndex(x => x.id === id);
-      if (idx !== -1) state.transactions[idx].deleted = true;
-      saveLocalCache(); refreshAll(); toast("ย้ายลงถังขยะแล้ว");
+      toast("ย้ายลงถังขยะแล้ว");
     };
 
     // ============ PENDING / HISTORY / INCOME / CALENDAR / SCAN / SETTINGS ============
@@ -1414,7 +1432,7 @@
       const newRem = Math.max(0, t.remainingAmount - payAmt);
       const patch = { paidAmount: Number(t.paidAmount || 0) + payAmt, remainingAmount: newRem, actualDate: payDate, status: newRem === 0 ? "paid" : "partial", method: state.payMethodVal, bank: state.payBankVal };
       await window._fb.updateDoc(window._fb.doc(window._db, "transactions", t.id), patch);
-      Object.assign(t, patch); saveLocalCache(); refreshAll(); closeModal("pay-modal");
+      closeModal("pay-modal");
       window.showSuccessPopup("บันทึกการชำระสำเร็จ", `ลงวันที่ ${payDate}`);
     };
     window.toggleHistorySort = () => { state.historySort = state.historySort === "desc" ? "asc" : "desc"; document.getElementById("history-sort-btn").textContent = state.historySort === "desc" ? "ใหม่สุด → เก่าสุด" : "เก่าสุด → ใหม่สุด"; renderHistory(); };
@@ -1423,8 +1441,7 @@
       const date = document.getElementById("inc-date").value, amount = Number(document.getElementById("inc-amount").value || 0), title = document.getElementById("inc-title").value.trim();
       if (!amount || !title) { toast("กรุณากรอกข้อมูลให้ครบ"); return; }
       const payload = { date, amount, title, desc: document.getElementById("inc-desc").value.trim(), deleted: false, createdAt: Date.now() };
-      const ref = await window._fb.addDoc(window._fb.collection(window._db, "incomes"), payload);
-      state.incomes.push({ id: ref.id, ...payload }); saveLocalCache(); refreshAll();
+      await window._fb.addDoc(window._fb.collection(window._db, "incomes"), payload);
       document.getElementById("inc-amount").value = ""; document.getElementById("inc-title").value = ""; document.getElementById("inc-desc").value = "";
       window.showSuccessPopup("บันทึกรายรับสำเร็จ", "พร้อมกรอกรายการถัดไปได้เลย");
     };
@@ -1500,93 +1517,8 @@
     window.changeLanguage = async (l) => { state.settings.lang = l; await persistSettings(); renderNavs(); toast("เปลี่ยนภาษาแล้ว"); };
     window.saveGeminiKey = async () => { state.settings.geminiKey = document.getElementById("set-gemini-key").value.trim(); await persistSettings(); toast("บันทึก Key แล้ว"); };
     window.renderTrash = () => { const list = state.transactions.filter(t => t.deleted && t.workspace === state.workspace); document.getElementById("trash-list").innerHTML = list.length ? list.map(t => `<div class="tx-row" style="padding:6px 0"><div><strong>${t.subItem}</strong> <span class="muted">${fmtMoney(t.fullAmount)}</span></div><div style="display:flex;gap:5px"><button class="btn btn-sm" onclick="restoreTx('${t.id}')">กู้คืน</button><button class="btn btn-sm btn-danger" onclick="hardDeleteTx('${t.id}')">ลบถาวร</button></div></div>`).join("") : `<div class="muted">ถังขยะว่างเปล่า</div>`; };
-    window.restoreTx = async (id) => { await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: false }); const idx = state.transactions.findIndex(x => x.id === id); if (idx !== -1) state.transactions[idx].deleted = false; saveLocalCache(); refreshAll(); toast("กู้คืนแล้ว"); };
-    window.hardDeleteTx = async (id) => { await window._fb.deleteDoc(window._fb.doc(window._db, "transactions", id)); state.transactions = state.transactions.filter(x => x.id !== id); saveLocalCache(); refreshAll(); toast("ลบถาวรแล้ว"); };
-    window.showSuccessPopup = (title = "บันทึกสำเร็จ", sub = "พร้อมกรอกรายการถัดไปได้เลย") => {
-  let el = document.getElementById("success-overlay");
-  if (!el) return;
-  document.getElementById("success-title").textContent = title;
-  document.getElementById("success-sub").textContent = sub;
-  el.style.display = "flex";
-  el.classList.add("show");
-  if (window.lucide) lucide.createIcons();
-  setTimeout(() => {
-    el.classList.remove("show");
-    el.style.display = "none";
-  }, 1200);
-};
-
-window.clearEntryForm = (ws) => {
-  const box = document.getElementById(`entry-items-${ws}`);
-  if (!box) return;
-  box.innerHTML = "";
-  window.addEntryBlock(ws);
-  if (window.lucide) lucide.createIcons();
-};
-
-window.saveEntries = async () => {
-  const ws = state.workspace;
-  const dateInput = document.getElementById(`add-date-${ws}`);
-  const date = (dateInput && dateInput.value) ? dateInput.value : toISODate(new Date());
-  const cards = document.querySelectorAll(`#entry-items-${ws} .entry-item-card`);
-  const itemsToSave = [];
-
-  for (const c of cards) {
-    const subItem = c.dataset.subItem || "";
-    const category = c.dataset.category || "";
-    const fullAmount = Number((c.querySelector(".e-full")?.value || "").replace(/,/g, "") || 0);
-    const status = c.dataset.status || "";
-    if (!subItem || fullAmount <= 0 || !status) continue;
-    const paidAmount = status === "paid"
-      ? fullAmount
-      : status === "partial"
-        ? Number((c.querySelector(".e-paid")?.value || "").replace(/,/g, "") || 0)
-        : 0;
-    itemsToSave.push({
-      workspace: ws,
-      date,
-      actualDate: date,
-      subItem,
-      category,
-      description: (c.querySelector(".e-desc")?.value || "").trim(),
-      fullAmount,
-      paidAmount,
-      remainingAmount: Math.max(0, fullAmount - paidAmount),
-      status,
-      method: c.dataset.method || "",
-      bank: c.dataset.bank || "",
-      deleted: false,
-      createdAt: Date.now()
-    });
-  }
-
-  if (!itemsToSave.length) {
-    toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
-    return;
-  }
-
-  try {
-    // 1. บันทึกลง Firebase และอัปเดต state ทันที
-    for (const payload of itemsToSave) {
-      const ref = await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
-      state.transactions.push({ id: ref.id, ...payload });
-    }
-    window.saveLocalCache();
-  } catch (e) {
-    console.error("saveEntries error:", e);
-    toast("บันทึกขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
-    return;
-  }
-
-  // 2. ล้างหน้ากรอกรายการให้ว่างทันที
-  window.clearEntryForm(ws);
-
-  // 3. อัปเดตยอดรวมด้านบน + หน้าอื่น ๆ
-  try { window.refreshAll(); } catch (e) { console.error(e); }
-
-  // 4. เด้งป๊อปอัปติ๊กถูก "บันทึกสำเร็จ"
-  window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
-};
+    window.restoreTx = async (id) => { await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: false }); toast("กู้คืนแล้ว"); };
+    window.hardDeleteTx = async (id) => { await window._fb.deleteDoc(window._fb.doc(window._db, "transactions", id)); toast("ลบถาวรแล้ว"); };
   </script>
 </body>
 </html>
