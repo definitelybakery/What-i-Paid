@@ -174,7 +174,7 @@
     .card-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
     .card-title svg { width: 14px; height: 14px; }
 
-    /* 2x2 KPI GRID */
+    /* 2x2 KPI GRID (BOTH COMPANY & PERSONAL) */
     .kpi-grid-2x2 {
       display: grid; grid-template-columns: repeat(2, 1fr);
       background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
@@ -183,7 +183,7 @@
     .kpi-cell { padding: 12px 13px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .kpi-cell:nth-child(2n) { border-right: none; }
     .kpi-cell:nth-child(3), .kpi-cell:nth-child(4) { border-bottom: none; }
-    .kpi-num { font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .kpi-num { font-size: 18px; font-weight: 700; line-height: 1.2; color: #111827; }
     .kpi-num.income { color: var(--success); }
     .kpi-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
@@ -209,6 +209,8 @@
     }
     .picker-trigger:active { background: #f3f4f6; border-color: #111827; }
     .picker-trigger.placeholder { color: #9ca3af; }
+    .picker-trigger .pt-val { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .picker-trigger .pt-val img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
     .picker-trigger svg { width: 14px; height: 14px; color: #6b7280; flex-shrink: 0; }
 
     .search-wrap { position: relative; }
@@ -274,6 +276,8 @@
     }
     .sheet-option:active { background: #f3f4f6; }
     .sheet-option.selected { background: #111827; color: #fff; border-color: #111827; }
+    .sheet-option .opt-left { display: flex; align-items: center; gap: 8px; }
+    .sheet-option .opt-logo { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
     .sheet-option .opt-sub { font-size: 10.5px; color: #6b7280; }
     .sheet-option.selected .opt-sub { color: #d1d5db; }
 
@@ -374,43 +378,19 @@
 
     /* SUCCESS CHECKMARK OVERLAY */
     .success-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.35);
-      z-index: 9500;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.35); z-index: 9500;
+      display: none; align-items: center; justify-content: center; padding: 20px;
     }
-    .success-overlay.show {
-      display: flex;
-      animation: fadeIn 0.15s ease;
-    }
+    .success-overlay.show { display: flex; animation: fadeIn 0.15s ease; }
     .success-card {
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 26px 34px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
-      animation: popIn 0.18s ease;
+      background: #ffffff; border-radius: 20px; padding: 26px 34px; text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); animation: popIn 0.18s ease;
     }
     .success-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: #059669;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
+      width: 58px; height: 58px; border-radius: 50%; background: #059669; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
     }
-    .success-circle svg {
-      width: 30px;
-      height: 30px;
-      stroke-width: 2.5;
-    }
+    .success-circle svg { width: 30px; height: 30px; stroke-width: 2.5; }
     .success-title { font-size: 15px; font-weight: 700; color: #111827; }
     .success-sub { font-size: 12px; color: #6b7280; margin-top: 3px; }
 
@@ -484,22 +464,24 @@
       </div>
 
       <main class="content">
-        <!-- OVERVIEW -->
+        <!-- OVERVIEW (UNIFIED 2x2 KPI GRID FOR BOTH COMPANY & PERSONAL) -->
         <section id="tab-overview" class="tab-pane active">
           <div class="card" style="padding:4px 10px;margin-bottom:10px">
             <div class="search-wrap"><i data-lucide="search"></i><input type="text" id="global-search" class="form-control" placeholder="ค้นหาประวัติรายจ่ายในอดีตและปัจจุบัน..." oninput="renderOverview()" /></div>
           </div>
-          <div id="company-summary-box" style="display:none">
+
+          <div id="summary-kpi-wrap">
             <div class="kpi-grid-2x2">
-              <div class="kpi-cell"><div class="kpi-num income" id="kpi-income">฿0</div><div class="kpi-lbl">รายรับเดือนนี้ (บริษัท)</div></div>
-              <div class="kpi-cell"><div class="kpi-num" id="kpi-expense">฿0</div><div class="kpi-lbl" id="kpi-exp-label">รายจ่ายเดือนนี้</div></div>
-              <div class="kpi-cell"><div class="kpi-num" id="kpi-net">฿0</div><div class="kpi-lbl">คงเหลือ / กำไรสุทธิ</div></div>
-              <div class="kpi-cell"><div class="kpi-num" id="kpi-pending">฿0</div><div class="kpi-lbl">ยอดรอชำระทั้งหมด</div></div>
+              <div class="kpi-cell"><div class="kpi-num" id="kpi-1-val">฿0</div><div class="kpi-lbl" id="kpi-1-lbl">รายรับเดือนนี้ (บริษัท)</div></div>
+              <div class="kpi-cell"><div class="kpi-num" id="kpi-2-val">฿0</div><div class="kpi-lbl" id="kpi-2-lbl">รายจ่ายเดือนนี้</div></div>
+              <div class="kpi-cell"><div class="kpi-num" id="kpi-3-val">฿0</div><div class="kpi-lbl" id="kpi-3-lbl">คงเหลือ / กำไรสุทธิ</div></div>
+              <div class="kpi-cell"><div class="kpi-num" id="kpi-4-val">฿0</div><div class="kpi-lbl" id="kpi-4-lbl">ยอดรอชำระทั้งหมด</div></div>
             </div>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;background:#fff;border:1px solid var(--border);padding:5px 10px;border-radius:9px;margin-bottom:10px;">
+            <label id="include-personal-label" style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;background:#fff;border:1px solid var(--border);padding:5px 10px;border-radius:9px;margin-bottom:10px;">
               <input type="checkbox" id="include-personal-cb" onchange="renderOverview()" /><span>นำรายจ่ายส่วนตัวมารวมคำนวณด้วย</span>
             </label>
           </div>
+
           <div class="grid-2">
             <div class="card">
               <div class="card-header"><div class="card-title"><i data-lucide="pie-chart"></i> สรุปรายวัน (%)</div><span class="muted" id="daily-total-label">฿0</span></div>
@@ -548,7 +530,7 @@
             <div class="card-header"><div class="card-title"><i data-lucide="trending-up"></i> บันทึกรายรับ (เฉพาะบริษัท)</div></div>
             <div class="grid-2">
               <div class="form-group"><label class="form-label">วันที่รับเงิน</label><input type="date" id="inc-date" class="form-control" /></div>
-              <div class="form-group"><label class="form-label">จำนวนเงิน (บาท)</label><input type="number" id="inc-amount" class="form-control" placeholder="0.00" step="0.01" /></div>
+              <div class="form-group"><label class="form-label">จำนวนเงิน (บาท)</label><input type="text" inputmode="decimal" oninput="onlyNumber(this)" id="inc-amount" class="form-control" placeholder="0.00" /></div>
             </div>
             <div class="form-group"><label class="form-label">แหล่งรายรับ / ชื่อรายการ</label><input type="text" id="inc-title" class="form-control" placeholder="เช่น ยอดขายหน้าร้าน, TikTok Shop, Shopee" /></div>
             <div class="form-group"><label class="form-label">รายละเอียดเพิ่มเติม</label><input type="text" id="inc-desc" class="form-control" placeholder="หมายเหตุ (ถ้ามี)" /></div>
@@ -576,7 +558,7 @@
           <div class="card">
             <div class="card-header"><div class="card-title"><i data-lucide="bell"></i> แจ้งเตือน & โน้ตวันที่ <span id="cal-selected-label"></span></div></div>
             <div class="form-group">
-              <div class="grid-2"><input type="text" id="rem-title" class="form-control" placeholder="เช่น ค่ากล่องพัสดุ" /><input type="number" id="rem-amount" class="form-control" placeholder="จำนวนเงิน (บาท)" /></div>
+              <div class="grid-2"><input type="text" id="rem-title" class="form-control" placeholder="เช่น ค่ากล่องพัสดุ" /><input type="text" inputmode="decimal" oninput="onlyNumber(this)" id="rem-amount" class="form-control" placeholder="จำนวนเงิน (บาท)" /></div>
               <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="addReminder()"><i data-lucide="plus"></i> เพิ่มแจ้งเตือน</button>
             </div>
             <div id="cal-rem-list" style="margin-bottom:10px"></div>
@@ -610,8 +592,8 @@
                 <span class="muted">ตัวอย่างโลโก้ปัจจุบัน</span>
               </div>
               <div class="grid-2">
-                <div class="form-group"><label class="form-label">PIN เข้าแอป (ชั้น 1 / บริษัท)</label><input type="password" maxlength="4" id="set-pin-app" class="form-control" /></div>
-                <div class="form-group"><label class="form-label">PIN โหมดส่วนตัว (ชั้น 2)</label><input type="password" maxlength="4" id="set-pin-personal" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">PIN เข้าแอป (ชั้น 1 / บริษัท)</label><input type="password" inputmode="numeric" maxlength="4" id="set-pin-app" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">PIN โหมดส่วนตัว (ชั้น 2)</label><input type="password" inputmode="numeric" maxlength="4" id="set-pin-personal" class="form-control" /></div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">บันทึกข้อมูลทั่วไป</button>
             </div>
@@ -640,7 +622,7 @@
             <button class="set-head" onclick="this.parentElement.classList.toggle('open')"><span><i data-lucide="languages"></i> ภาษา / Language</span><i data-lucide="chevron-down"></i></button>
             <div class="set-body">
               <button class="picker-trigger" onclick="openSimplePicker('เลือกภาษา / Language', [{label:'ภาษาไทย',value:'th'},{label:'English',value:'en'}], state.settings.lang, changeLanguage)">
-                <span id="set-lang-label">ภาษาไทย</span><i data-lucide="chevron-down"></i>
+                <span class="pt-val" id="set-lang-label">ภาษาไทย</span><i data-lucide="chevron-down"></i>
               </button>
             </div>
           </div>
@@ -674,9 +656,9 @@
       <div class="modal-head"><span>บันทึกการชำระส่วนต่าง</span><button class="alert-close" onclick="closeModal('pay-modal')"><i data-lucide="x"></i></button></div>
       <div id="pay-modal-info" class="muted" style="margin-bottom:10px"></div>
       <div class="form-group"><label class="form-label">วันที่จ่ายเงินจริง</label><input type="date" id="pay-actual-date" class="form-control" /></div>
-      <div class="form-group"><label class="form-label">จำนวนที่ชำระ (บาท)</label><input type="number" id="pay-actual-amt" class="form-control" step="0.01" /></div>
-      <div class="form-group"><label class="form-label">ช่องทางการจ่าย</label><button type="button" class="picker-trigger placeholder" id="pay-method-btn" onclick="openPayFieldPicker('method')"><span>เลือกช่องทางการจ่าย</span><i data-lucide="chevron-down"></i></button></div>
-      <div class="form-group"><label class="form-label">ธนาคารที่โอน</label><button type="button" class="picker-trigger placeholder" id="pay-bank-btn" onclick="openPayFieldPicker('bank')"><span>เลือกธนาคารที่โอน</span><i data-lucide="chevron-down"></i></button></div>
+      <div class="form-group"><label class="form-label">จำนวนที่ชำระ (บาท)</label><input type="text" inputmode="decimal" oninput="onlyNumber(this)" id="pay-actual-amt" class="form-control" placeholder="0.00" /></div>
+      <div class="form-group"><label class="form-label">ช่องทางการจ่าย</label><button type="button" class="picker-trigger placeholder" id="pay-method-btn" onclick="openPayFieldPicker('method')"><span class="pt-val">เลือกช่องทางการจ่าย</span><i data-lucide="chevron-down"></i></button></div>
+      <div class="form-group"><label class="form-label">ธนาคารที่โอน</label><button type="button" class="picker-trigger placeholder" id="pay-bank-btn" onclick="openPayFieldPicker('bank')"><span class="pt-val">เลือกธนาคารที่โอน</span><i data-lucide="chevron-down"></i></button></div>
       <button class="btn btn-primary btn-block" onclick="confirmPendingPayment()">ยืนยันการชำระ</button>
     </div>
   </div>
@@ -684,63 +666,23 @@
   <!-- Edit Transaction Modal -->
   <div class="modal-backdrop" id="edit-modal">
     <div class="modal-box">
-      <div class="modal-head">
-        <span>แก้ไขรายการ</span>
-        <button class="alert-close" onclick="closeModal('edit-modal')"><i data-lucide="x"></i></button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">วันที่บันทึก</label>
-        <input type="date" id="edit-date" class="form-control" />
-      </div>
+      <div class="modal-head"><span>แก้ไขรายการ</span><button class="alert-close" onclick="closeModal('edit-modal')"><i data-lucide="x"></i></button></div>
+      <div class="form-group"><label class="form-label">วันที่บันทึก</label><input type="date" id="edit-date" class="form-control" /></div>
       <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label">รายการย่อย / ตัวเลือกด่วน</label>
-          <button type="button" class="picker-trigger" id="edit-sub-btn" onclick="openEditSubPicker()">
-            <span>เลือกรายการย่อย</span><i data-lucide="chevron-down"></i>
-          </button>
-        </div>
-        <div class="form-group">
-          <label class="form-label">หมวดหมู่ (อัตโนมัติ)</label>
-          <input type="text" id="edit-cat" class="form-control" readonly />
-        </div>
+        <div class="form-group"><label class="form-label">รายการย่อย / ตัวเลือกด่วน</label><button type="button" class="picker-trigger" id="edit-sub-btn" onclick="openEditSubPicker()"><span class="pt-val">เลือกรายการย่อย</span><i data-lucide="chevron-down"></i></button></div>
+        <div class="form-group"><label class="form-label">หมวดหมู่ (อัตโนมัติ)</label><input type="text" id="edit-cat" class="form-control" readonly /></div>
       </div>
-      <div class="form-group">
-        <label class="form-label">คำอธิบายรายละเอียด</label>
-        <input type="text" id="edit-desc" class="form-control" />
-      </div>
+      <div class="form-group"><label class="form-label">คำอธิบายรายละเอียด</label><input type="text" id="edit-desc" class="form-control" /></div>
       <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label">จำนวนเงินเต็ม (บาท)</label>
-          <input type="number" id="edit-full" class="form-control" step="0.01" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">สถานะการชำระ</label>
-          <button type="button" class="picker-trigger" id="edit-status-btn" onclick="openEditStatusPicker()">
-            <span>เลือกสถานะ</span><i data-lucide="chevron-down"></i>
-          </button>
-        </div>
+        <div class="form-group"><label class="form-label">จำนวนเงินเต็ม (บาท)</label><input type="text" inputmode="decimal" oninput="onlyNumber(this)" id="edit-full" class="form-control" placeholder="0.00" /></div>
+        <div class="form-group"><label class="form-label">สถานะการชำระ</label><button type="button" class="picker-trigger" id="edit-status-btn" onclick="openEditStatusPicker()"><span class="pt-val">เลือกสถานะ</span><i data-lucide="chevron-down"></i></button></div>
       </div>
-      <div class="form-group" id="edit-partial-wrap" style="display:none">
-        <label class="form-label">ยอดที่ชำระไปก่อน (บาท)</label>
-        <input type="number" id="edit-paid" class="form-control" step="0.01" />
-      </div>
+      <div class="form-group" id="edit-partial-wrap" style="display:none"><label class="form-label">ยอดที่ชำระไปก่อน (บาท)</label><input type="text" inputmode="decimal" oninput="onlyNumber(this)" id="edit-paid" class="form-control" placeholder="0.00" /></div>
       <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label">ช่องทางการจ่ายเงิน</label>
-          <button type="button" class="picker-trigger" id="edit-method-btn" onclick="openEditMethodPicker()">
-            <span>เลือกช่องทาง</span><i data-lucide="chevron-down"></i>
-          </button>
-        </div>
-        <div class="form-group">
-          <label class="form-label">ธนาคารที่โอน</label>
-          <button type="button" class="picker-trigger" id="edit-bank-btn" onclick="openEditBankPicker()">
-            <span>เลือกธนาคาร</span><i data-lucide="chevron-down"></i>
-          </button>
-        </div>
+        <div class="form-group"><label class="form-label">ช่องทางการจ่ายเงิน</label><button type="button" class="picker-trigger" id="edit-method-btn" onclick="openEditMethodPicker()"><span class="pt-val">เลือกช่องทาง</span><i data-lucide="chevron-down"></i></button></div>
+        <div class="form-group"><label class="form-label">ธนาคารที่โอน</label><button type="button" class="picker-trigger" id="edit-bank-btn" onclick="openEditBankPicker()"><span class="pt-val">เลือกธนาคาร</span><i data-lucide="chevron-down"></i></button></div>
       </div>
-      <button type="button" class="btn btn-primary btn-block" onclick="saveEditTx()">
-        <i data-lucide="check"></i> บันทึกการแก้ไข
-      </button>
+      <button type="button" class="btn btn-primary btn-block" onclick="saveEditTx()"><i data-lucide="check"></i> บันทึกการแก้ไข</button>
     </div>
   </div>
 
@@ -790,6 +732,7 @@
 
     onSnapshot(collection(db, "transactions"), s => {
       window.state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.saveLocalCache();
       setSyncStatus(true, "Firebase Live");
       window.refreshAll();
     }, err => {
@@ -799,6 +742,7 @@
 
     onSnapshot(collection(db, "incomes"), s => {
       window.state.incomes = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.saveLocalCache();
       window.refreshAll();
     });
 
@@ -886,17 +830,33 @@
       }
     };
 
+    // Offline cache helpers — prevent data disappearing when closing/reopening app
+    window.saveLocalCache = () => {
+      try {
+        localStorage.setItem("wip_tx_cache", JSON.stringify(state.transactions));
+        localStorage.setItem("wip_inc_cache", JSON.stringify(state.incomes));
+      } catch {}
+    };
+
     try {
-      const cached = localStorage.getItem("wip_settings_cache");
-      if (cached) {
-        const d = JSON.parse(cached);
-        window.state.settings = {
-          ...window.state.settings, ...d,
-          company: { ...window.state.settings.company, ...(d.company || {}) },
-          personal: { ...window.state.settings.personal, ...(d.personal || {}) }
-        };
+      const cSet = localStorage.getItem("wip_settings_cache");
+      if (cSet) {
+        const d = JSON.parse(cSet);
+        window.state.settings = { ...window.state.settings, ...d, company: { ...window.state.settings.company, ...(d.company || {}) }, personal: { ...window.state.settings.personal, ...(d.personal || {}) } };
       }
+      const cTx = localStorage.getItem("wip_tx_cache");
+      if (cTx) window.state.transactions = JSON.parse(cTx) || [];
+      const cInc = localStorage.getItem("wip_inc_cache");
+      if (cInc) window.state.incomes = JSON.parse(cInc) || [];
     } catch {}
+
+    // Numbers-only sanitizer for amount inputs
+    window.onlyNumber = (el) => {
+      let v = el.value.replace(/[^0-9.]/g, "");
+      const parts = v.split(".");
+      if (parts.length > 2) v = parts[0] + "." + parts.slice(1).join("");
+      el.value = v;
+    };
 
     const TABS = [
       { id: "overview", icon: "layout-grid", th: "ภาพรวม", en: "Overview" },
@@ -913,6 +873,16 @@
     function fmtMoney(n) { return "฿" + Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
     function toast(msg) { const e = document.getElementById("toast"); e.textContent = msg; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2200); }
     window.getYearOptions = () => { const cy = new Date().getFullYear(), a = []; for (let y = cy + 1; y >= cy - 4; y--) a.push({ label: String(y), value: String(y) }); return a; };
+
+    function getBankObj(name, ws = state.workspace) {
+      return (state.settings[ws]?.banks || []).find(x => x.name === name) || null;
+    }
+    function renderBankLabelHtml(name, ws = state.workspace) {
+      if (!name) return `<span>เลือกธนาคารที่โอน</span>`;
+      const b = getBankObj(name, ws);
+      const icon = b?.logo ? `<img src="${b.logo}" alt="" />` : `<i data-lucide="landmark" style="width:14px;height:14px"></i>`;
+      return `${icon}<span>${name}</span>`;
+    }
 
     window.showSuccessPopup = (title = "บันทึกสำเร็จ", sub = "พร้อมกรอกรายการถัดไปได้เลย") => {
       const el = document.getElementById("success-overlay");
@@ -956,6 +926,7 @@
       addEntryBlock("company");
       addEntryBlock("personal");
       applyBrandUI();
+      refreshAll();
       if (Date.now() > Number(localStorage.getItem("wip_pin_until") || 0)) openPin("app", false);
       renderCalendar();
     });
@@ -972,6 +943,7 @@
           ]);
           state.transactions = txSnap.docs.map(d => ({ id: d.id, ...d.data() }));
           state.incomes = incSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocalCache();
           if (setSnap.exists()) {
             const d = setSnap.data();
             state.settings = { ...state.settings, ...d, company: { ...state.settings.company, ...(d.company || {}) }, personal: { ...state.settings.personal, ...(d.personal || {}) } };
@@ -988,7 +960,7 @@
       }
     };
 
-    // ============ B&W CUSTOM PICKER ============
+    // ============ B&W CUSTOM PICKER (WITH BANK LOGOS) ============
     window.closeSheet = () => document.getElementById("picker-sheet").classList.remove("show");
 
     window.openSimplePicker = (title, options, currentVal, onSelect) => {
@@ -997,7 +969,10 @@
       const listEl = document.getElementById("sheet-list");
       listEl.innerHTML = options.map(o => `
         <button type="button" class="sheet-option ${o.value === currentVal ? "selected" : ""}" data-val="${encodeURIComponent(o.value)}">
-          <span>${o.label}</span>
+          <span class="opt-left">
+            ${o.logo ? `<img class="opt-logo" src="${o.logo}" alt="" />` : (o.icon ? `<i data-lucide="${o.icon}" style="width:16px;height:16px"></i>` : "")}
+            <span>${o.label}</span>
+          </span>
           ${o.value === currentVal ? `<i data-lucide="check" style="width:14px;height:14px"></i>` : ""}
         </button>`).join("");
       listEl.querySelectorAll(".sheet-option").forEach(btn => {
@@ -1032,7 +1007,7 @@
           ob.onclick = () => {
             const chosen = filtered[idx];
             card.dataset.subItem = chosen.name; card.dataset.category = chosen.category;
-            btn.classList.remove("placeholder"); btn.querySelector("span").textContent = chosen.name;
+            btn.classList.remove("placeholder"); btn.querySelector(".pt-val").textContent = chosen.name;
             card.querySelector(".e-cat").value = chosen.category;
             closeSheet();
           };
@@ -1048,26 +1023,30 @@
       const opts = [{ label: "ชำระเรียบร้อย", value: "paid" }, { label: "รอการชำระ", value: "pending" }, { label: "ชำระไปบางส่วน", value: "partial" }];
       openSimplePicker("สถานะการชำระ", opts, card.dataset.status || "", (val) => {
         card.dataset.status = val;
-        btn.classList.remove("placeholder"); btn.querySelector("span").textContent = opts.find(o => o.value === val).label;
+        btn.classList.remove("placeholder"); btn.querySelector(".pt-val").textContent = opts.find(o => o.value === val).label;
         card.querySelector(".e-partial-wrap").style.display = val === "partial" ? "block" : "none";
       });
     };
     window.openMethodPicker = (btn, ws) => {
       const card = btn.closest(".entry-item-card");
       openSimplePicker("ช่องทางการจ่ายเงิน", state.settings[ws].methods.map(m => ({ label: m, value: m })), card.dataset.method || "", (val) => {
-        card.dataset.method = val; btn.classList.remove("placeholder"); btn.querySelector("span").textContent = val;
+        card.dataset.method = val; btn.classList.remove("placeholder"); btn.querySelector(".pt-val").textContent = val;
       });
     };
     window.openBankPicker = (btn, ws) => {
       const card = btn.closest(".entry-item-card");
-      openSimplePicker("ธนาคารที่โอน", state.settings[ws].banks.map(b => ({ label: b.name, value: b.name })), card.dataset.bank || "", (val) => {
-        card.dataset.bank = val; btn.classList.remove("placeholder"); btn.querySelector("span").textContent = val;
+      const opts = state.settings[ws].banks.map(b => ({ label: b.name, value: b.name, logo: b.logo || "", icon: b.logo ? "" : "landmark" }));
+      openSimplePicker("ธนาคารที่โอน", opts, card.dataset.bank || "", (val) => {
+        card.dataset.bank = val;
+        btn.classList.remove("placeholder");
+        btn.querySelector(".pt-val").innerHTML = renderBankLabelHtml(val, ws);
+        lucide.createIcons();
       });
     };
     window.openPayFieldPicker = (type) => {
       const cfg = state.settings[state.workspace];
-      if (type === "method") openSimplePicker("ช่องทางการจ่ายเงิน", cfg.methods.map(m => ({ label: m, value: m })), state.payMethodVal, v => { state.payMethodVal = v; const b = document.getElementById("pay-method-btn"); b.classList.remove("placeholder"); b.querySelector("span").textContent = v; });
-      else openSimplePicker("ธนาคารที่โอน", cfg.banks.map(b => ({ label: b.name, value: b.name })), state.payBankVal, v => { state.payBankVal = v; const b = document.getElementById("pay-bank-btn"); b.classList.remove("placeholder"); b.querySelector("span").textContent = v; });
+      if (type === "method") openSimplePicker("ช่องทางการจ่ายเงิน", cfg.methods.map(m => ({ label: m, value: m })), state.payMethodVal, v => { state.payMethodVal = v; const b = document.getElementById("pay-method-btn"); b.classList.remove("placeholder"); b.querySelector(".pt-val").textContent = v; });
+      else openSimplePicker("ธนาคารที่โอน", cfg.banks.map(b => ({ label: b.name, value: b.name, logo: b.logo || "", icon: b.logo ? "" : "landmark" })), state.payBankVal, v => { state.payBankVal = v; const b = document.getElementById("pay-bank-btn"); b.classList.remove("placeholder"); b.querySelector(".pt-val").innerHTML = renderBankLabelHtml(v); lucide.createIcons(); });
     };
 
     // ============ PIN ============
@@ -1147,7 +1126,7 @@
       const prev = document.getElementById("set-logo-preview");
       if (prev) prev.src = logo;
       document.getElementById("set-ws-name").textContent = state.workspace === "company" ? "บริษัท" : "ส่วนตัว";
-      document.getElementById("company-summary-box").style.display = state.workspace === "company" ? "block" : "none";
+      document.getElementById("include-personal-label").style.display = state.workspace === "company" ? "inline-flex" : "none";
       document.getElementById("set-lang-label").textContent = state.settings.lang === "en" ? "English" : "ภาษาไทย";
       updateHeaderPeriod();
     };
@@ -1191,18 +1170,18 @@
       div.innerHTML = `
         <div class="entry-item-head"><span>รายการที่ ${idx}</span>${idx > 1 ? `<button class="btn btn-sm btn-danger" onclick="this.closest('.entry-item-card').remove()">ลบ</button>` : ""}</div>
         <div class="grid-2">
-          <div class="form-group"><label class="form-label">รายการย่อย / ตัวเลือกด่วน</label><button type="button" class="picker-trigger placeholder" onclick="openSubItemPicker(this,'${ws}')"><span>เลือกรายการย่อย</span><i data-lucide="chevron-down"></i></button></div>
+          <div class="form-group"><label class="form-label">รายการย่อย / ตัวเลือกด่วน</label><button type="button" class="picker-trigger placeholder" onclick="openSubItemPicker(this,'${ws}')"><span class="pt-val">เลือกรายการย่อย</span><i data-lucide="chevron-down"></i></button></div>
           <div class="form-group"><label class="form-label">หมวดหมู่ (อัตโนมัติ)</label><input type="text" class="e-cat form-control" readonly placeholder="ขึ้นอัตโนมัติเมื่อเลือก" /></div>
         </div>
         <div class="form-group"><label class="form-label">คำอธิบายรายละเอียด</label><input type="text" class="e-desc form-control" placeholder="รายละเอียดเพิ่มเติม..." /></div>
         <div class="grid-2">
-          <div class="form-group"><label class="form-label">จำนวนเงินเต็ม (บาท)</label><input type="number" class="e-full form-control" placeholder="0.00" step="0.01" /></div>
-          <div class="form-group"><label class="form-label">สถานะการชำระ</label><button type="button" class="picker-trigger placeholder" onclick="openStatusPicker(this)"><span>เลือกสถานะการชำระ</span><i data-lucide="chevron-down"></i></button></div>
+          <div class="form-group"><label class="form-label">จำนวนเงินเต็ม (บาท)</label><input type="text" inputmode="decimal" oninput="onlyNumber(this)" class="e-full form-control" placeholder="0.00" /></div>
+          <div class="form-group"><label class="form-label">สถานะการชำระ</label><button type="button" class="picker-trigger placeholder" onclick="openStatusPicker(this)"><span class="pt-val">เลือกสถานะการชำระ</span><i data-lucide="chevron-down"></i></button></div>
         </div>
-        <div class="form-group e-partial-wrap" style="display:none"><label class="form-label">ยอดที่ชำระไปก่อน (บาท)</label><input type="number" class="e-paid form-control" placeholder="0.00" step="0.01" /></div>
+        <div class="form-group e-partial-wrap" style="display:none"><label class="form-label">ยอดที่ชำระไปก่อน (บาท)</label><input type="text" inputmode="decimal" oninput="onlyNumber(this)" class="e-paid form-control" placeholder="0.00" /></div>
         <div class="grid-2">
-          <div class="form-group"><label class="form-label">ช่องทางการจ่ายเงิน</label><button type="button" class="picker-trigger placeholder" onclick="openMethodPicker(this,'${ws}')"><span>เลือกช่องทางการจ่าย</span><i data-lucide="chevron-down"></i></button></div>
-          <div class="form-group"><label class="form-label">ธนาคารที่โอน</label><button type="button" class="picker-trigger placeholder" onclick="openBankPicker(this,'${ws}')"><span>เลือกธนาคารที่โอน</span><i data-lucide="chevron-down"></i></button></div>
+          <div class="form-group"><label class="form-label">ช่องทางการจ่ายเงิน</label><button type="button" class="picker-trigger placeholder" onclick="openMethodPicker(this,'${ws}')"><span class="pt-val">เลือกช่องทางการจ่าย</span><i data-lucide="chevron-down"></i></button></div>
+          <div class="form-group"><label class="form-label">ธนาคารที่โอน</label><button type="button" class="picker-trigger placeholder" onclick="openBankPicker(this,'${ws}')"><span class="pt-val">เลือกธนาคารที่โอน</span><i data-lucide="chevron-down"></i></button></div>
         </div>`;
       box.appendChild(div); lucide.createIcons();
     };
@@ -1211,7 +1190,7 @@
       const ws = state.workspace;
       const date = document.getElementById(`add-date-${ws}`).value || toISODate(new Date());
       const cards = document.querySelectorAll(`#entry-items-${ws} .entry-item-card`);
-      let saved = 0;
+      const itemsToSave = [];
 
       for (const c of cards) {
         const subItem = c.dataset.subItem || "";
@@ -1220,31 +1199,34 @@
         const status = c.dataset.status || "";
         if (!subItem || fullAmount <= 0 || !status) continue;
         const paidAmount = status === "paid" ? fullAmount : status === "partial" ? Number(c.querySelector(".e-paid").value || 0) : 0;
-        await window._fb.addDoc(window._fb.collection(window._db, "transactions"), {
-          workspace: ws,
-          date,
-          actualDate: date,
-          subItem,
-          category,
+        itemsToSave.push({
+          workspace: ws, date, actualDate: date, subItem, category,
           description: c.querySelector(".e-desc").value.trim(),
-          fullAmount,
-          paidAmount,
-          remainingAmount: Math.max(0, fullAmount - paidAmount),
-          status,
-          method: c.dataset.method || "",
-          bank: c.dataset.bank || "",
-          deleted: false,
-          createdAt: Date.now()
+          fullAmount, paidAmount, remainingAmount: Math.max(0, fullAmount - paidAmount),
+          status, method: c.dataset.method || "", bank: c.dataset.bank || "",
+          deleted: false, createdAt: Date.now()
         });
-        saved++;
       }
 
-      if (saved > 0) {
+      if (!itemsToSave.length) {
+        toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
+        return;
+      }
+
+      try {
+        for (const payload of itemsToSave) {
+          const ref = await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
+          // Immediately update local state + cache so closing the app right away never loses data
+          state.transactions.push({ id: ref.id, ...payload });
+        }
+        saveLocalCache();
+        refreshAll();
         document.getElementById(`entry-items-${ws}`).innerHTML = "";
         addEntryBlock(ws);
-        window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${saved} รายการ • พร้อมกรอกรายการใหม่`);
-      } else {
-        toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
+        window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
+      } catch (e) {
+        console.error(e);
+        toast("บันทึกขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
       }
     };
 
@@ -1252,28 +1234,19 @@
     let editTxState = { id: null, ws: "company", subItem: "", category: "", status: "paid", method: "", bank: "" };
 
     window.openEditModal = (id) => {
-      const t = state.transactions.find(x => x.id === id);
-      if (!t) return;
+      const t = state.transactions.find(x => x.id === id); if (!t) return;
       const statusLabels = { paid: "ชำระเรียบร้อย", pending: "รอการชำระ", partial: "ชำระไปบางส่วน" };
-      editTxState = {
-        id: t.id,
-        ws: t.workspace,
-        subItem: t.subItem || "",
-        category: t.category || "",
-        status: t.status || "paid",
-        method: t.method || "",
-        bank: t.bank || ""
-      };
+      editTxState = { id: t.id, ws: t.workspace, subItem: t.subItem || "", category: t.category || "", status: t.status || "paid", method: t.method || "", bank: t.bank || "" };
       document.getElementById("edit-date").value = t.actualDate || t.date;
-      document.getElementById("edit-sub-btn").querySelector("span").textContent = editTxState.subItem || "เลือกรายการย่อย";
+      document.getElementById("edit-sub-btn").querySelector(".pt-val").textContent = editTxState.subItem || "เลือกรายการย่อย";
       document.getElementById("edit-cat").value = editTxState.category;
       document.getElementById("edit-desc").value = t.description || "";
       document.getElementById("edit-full").value = t.fullAmount || 0;
       document.getElementById("edit-paid").value = t.paidAmount || 0;
-      document.getElementById("edit-status-btn").querySelector("span").textContent = statusLabels[editTxState.status] || "เลือกสถานะ";
+      document.getElementById("edit-status-btn").querySelector(".pt-val").textContent = statusLabels[editTxState.status] || "เลือกสถานะ";
       document.getElementById("edit-partial-wrap").style.display = editTxState.status === "partial" ? "block" : "none";
-      document.getElementById("edit-method-btn").querySelector("span").textContent = editTxState.method || "เลือกช่องทาง";
-      document.getElementById("edit-bank-btn").querySelector("span").textContent = editTxState.bank || "เลือกธนาคาร";
+      document.getElementById("edit-method-btn").querySelector(".pt-val").textContent = editTxState.method || "เลือกช่องทาง";
+      document.getElementById("edit-bank-btn").querySelector(".pt-val").innerHTML = editTxState.bank ? renderBankLabelHtml(editTxState.bank, editTxState.ws) : "เลือกธนาคาร";
       document.getElementById("edit-modal").classList.add("show");
       lucide.createIcons();
     };
@@ -1283,94 +1256,51 @@
       const cats = ["ทั้งหมด", ...Array.from(new Set(items.map(i => i.category)))];
       let activeCat = "ทั้งหมด";
       document.getElementById("sheet-title").textContent = "เลือกรายการย่อย";
-      const catsEl = document.getElementById("sheet-cats");
-      catsEl.style.display = "flex";
+      const catsEl = document.getElementById("sheet-cats"); catsEl.style.display = "flex";
       const renderSheet = () => {
         catsEl.innerHTML = cats.map(c => `<button type="button" class="sheet-cat-chip ${c === activeCat ? "active" : ""}" data-cat="${encodeURIComponent(c)}">${c}</button>`).join("");
-        catsEl.querySelectorAll(".sheet-cat-chip").forEach(cb => {
-          cb.onclick = () => { activeCat = decodeURIComponent(cb.dataset.cat); renderSheet(); };
-        });
+        catsEl.querySelectorAll(".sheet-cat-chip").forEach(cb => { cb.onclick = () => { activeCat = decodeURIComponent(cb.dataset.cat); renderSheet(); }; });
         const filtered = activeCat === "ทั้งหมด" ? items : items.filter(i => i.category === activeCat);
         const listEl = document.getElementById("sheet-list");
-        listEl.innerHTML = filtered.map(i => `
-          <button type="button" class="sheet-option ${i.name === editTxState.subItem ? "selected" : ""}">
-            <div><div>${i.name}</div><div class="opt-sub">${i.category}</div></div>
-            ${i.name === editTxState.subItem ? `<i data-lucide="check" style="width:14px;height:14px"></i>` : ""}
-          </button>`).join("");
-        listEl.querySelectorAll(".sheet-option").forEach((ob, idx) => {
-          ob.onclick = () => {
-            const chosen = filtered[idx];
-            editTxState.subItem = chosen.name;
-            editTxState.category = chosen.category;
-            document.getElementById("edit-sub-btn").querySelector("span").textContent = chosen.name;
-            document.getElementById("edit-cat").value = chosen.category;
-            closeSheet();
-          };
-        });
+        listEl.innerHTML = filtered.map(i => `<button type="button" class="sheet-option ${i.name === editTxState.subItem ? "selected" : ""}"><div><div>${i.name}</div><div class="opt-sub">${i.category}</div></div>${i.name === editTxState.subItem ? `<i data-lucide="check" style="width:14px;height:14px"></i>` : ""}</button>`).join("");
+        listEl.querySelectorAll(".sheet-option").forEach((ob, idx) => { ob.onclick = () => { const chosen = filtered[idx]; editTxState.subItem = chosen.name; editTxState.category = chosen.category; document.getElementById("edit-sub-btn").querySelector(".pt-val").textContent = chosen.name; document.getElementById("edit-cat").value = chosen.category; closeSheet(); }; });
         lucide.createIcons();
       };
-      renderSheet();
-      document.getElementById("picker-sheet").classList.add("show");
+      renderSheet(); document.getElementById("picker-sheet").classList.add("show");
     };
-
     window.openEditStatusPicker = () => {
-      const opts = [
-        { label: "ชำระเรียบร้อย", value: "paid" },
-        { label: "รอการชำระ", value: "pending" },
-        { label: "ชำระไปบางส่วน", value: "partial" }
-      ];
-      openSimplePicker("สถานะการชำระ", opts, editTxState.status, (val) => {
-        editTxState.status = val;
-        document.getElementById("edit-status-btn").querySelector("span").textContent = opts.find(o => o.value === val).label;
-        document.getElementById("edit-partial-wrap").style.display = val === "partial" ? "block" : "none";
-      });
+      const opts = [{ label: "ชำระเรียบร้อย", value: "paid" }, { label: "รอการชำระ", value: "pending" }, { label: "ชำระไปบางส่วน", value: "partial" }];
+      openSimplePicker("สถานะการชำระ", opts, editTxState.status, val => { editTxState.status = val; document.getElementById("edit-status-btn").querySelector(".pt-val").textContent = opts.find(o => o.value === val).label; document.getElementById("edit-partial-wrap").style.display = val === "partial" ? "block" : "none"; });
     };
-
     window.openEditMethodPicker = () => {
-      const opts = state.settings[editTxState.ws].methods.map(m => ({ label: m, value: m }));
-      openSimplePicker("ช่องทางการจ่ายเงิน", opts, editTxState.method, (val) => {
-        editTxState.method = val;
-        document.getElementById("edit-method-btn").querySelector("span").textContent = val;
-      });
+      openSimplePicker("ช่องทางการจ่ายเงิน", state.settings[editTxState.ws].methods.map(m => ({ label: m, value: m })), editTxState.method, val => { editTxState.method = val; document.getElementById("edit-method-btn").querySelector(".pt-val").textContent = val; });
     };
-
     window.openEditBankPicker = () => {
-      const opts = state.settings[editTxState.ws].banks.map(b => ({ label: b.name, value: b.name }));
-      openSimplePicker("ธนาคารที่โอน", opts, editTxState.bank, (val) => {
-        editTxState.bank = val;
-        document.getElementById("edit-bank-btn").querySelector("span").textContent = val;
-      });
+      const opts = state.settings[editTxState.ws].banks.map(b => ({ label: b.name, value: b.name, logo: b.logo || "", icon: b.logo ? "" : "landmark" }));
+      openSimplePicker("ธนาคารที่โอน", opts, editTxState.bank, val => { editTxState.bank = val; document.getElementById("edit-bank-btn").querySelector(".pt-val").innerHTML = renderBankLabelHtml(val, editTxState.ws); lucide.createIcons(); });
     };
-
     window.saveEditTx = async () => {
       if (!editTxState.id) return;
       const date = document.getElementById("edit-date").value || toISODate(new Date());
       const fullAmount = Number(document.getElementById("edit-full").value || 0);
       if (fullAmount <= 0) { toast("กรุณากรอกจำนวนเงินให้ถูกต้อง"); return; }
-      const paidAmount = editTxState.status === "paid"
-        ? fullAmount
-        : editTxState.status === "partial"
-          ? Number(document.getElementById("edit-paid").value || 0)
-          : 0;
-
-      await window._fb.updateDoc(window._fb.doc(window._db, "transactions", editTxState.id), {
-        date,
-        actualDate: date,
-        subItem: editTxState.subItem,
-        category: editTxState.category,
-        description: document.getElementById("edit-desc").value.trim(),
-        fullAmount,
-        paidAmount,
-        remainingAmount: Math.max(0, fullAmount - paidAmount),
-        status: editTxState.status,
-        method: editTxState.method,
-        bank: editTxState.bank
-      });
-      closeModal("edit-modal");
-      window.showSuccessPopup("แก้ไขสำเร็จ", "อัปเดตข้อมูลเรียบร้อยแล้ว");
+      const paidAmount = editTxState.status === "paid" ? fullAmount : editTxState.status === "partial" ? Number(document.getElementById("edit-paid").value || 0) : 0;
+      const patch = {
+        date, actualDate: date, subItem: editTxState.subItem, category: editTxState.category,
+        description: document.getElementById("edit-desc").value.trim(), fullAmount, paidAmount,
+        remainingAmount: Math.max(0, fullAmount - paidAmount), status: editTxState.status,
+        method: editTxState.method, bank: editTxState.bank
+      };
+      try {
+        await window._fb.updateDoc(window._fb.doc(window._db, "transactions", editTxState.id), patch);
+        const idx = state.transactions.findIndex(x => x.id === editTxState.id);
+        if (idx !== -1) state.transactions[idx] = { ...state.transactions[idx], ...patch };
+        saveLocalCache(); refreshAll(); closeModal("edit-modal");
+        window.showSuccessPopup("แก้ไขสำเร็จ", "อัปเดตข้อมูลเรียบร้อยแล้ว");
+      } catch (e) { toast("แก้ไขไม่สำเร็จ: " + (e.message || "")); }
     };
 
-    // ============ OVERVIEW & CHARTS ============
+    // ============ OVERVIEW & CHARTS (UNIFIED 2x2 KPI) ============
     let dailyChartInst = null, monthlyChartInst = null;
     window.renderOverview = () => {
       const q = (document.getElementById("global-search")?.value || "").trim().toLowerCase();
@@ -1381,15 +1311,29 @@
       const allWs = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace);
       const incPersonal = document.getElementById("include-personal-cb")?.checked;
 
+      const k1v = document.getElementById("kpi-1-val"), k1l = document.getElementById("kpi-1-lbl");
+      const k2v = document.getElementById("kpi-2-val"), k2l = document.getElementById("kpi-2-lbl");
+      const k3v = document.getElementById("kpi-3-val"), k3l = document.getElementById("kpi-3-lbl");
+      const k4v = document.getElementById("kpi-4-val"), k4l = document.getElementById("kpi-4-lbl");
+
       if (state.workspace === "company") {
         const incT = state.incomes.filter(i => !i.deleted && i.date.startsWith(month)).reduce((s, i) => s + Number(i.amount || 0), 0);
         const expPool = incPersonal ? state.transactions.filter(t => !t.deleted) : allWs;
         const expT = expPool.filter(t => t.status !== "pending" && (t.actualDate || t.date).startsWith(month)).reduce((s, t) => s + Number(t.paidAmount || 0), 0);
-        document.getElementById("kpi-income").textContent = fmtMoney(incT);
-        document.getElementById("kpi-expense").textContent = fmtMoney(expT);
-        document.getElementById("kpi-net").textContent = fmtMoney(incT - expT);
-        document.getElementById("kpi-pending").textContent = fmtMoney(allWs.reduce((s, t) => s + Number(t.remainingAmount || 0), 0));
-        document.getElementById("kpi-exp-label").textContent = incPersonal ? "รายจ่ายรวม (บริษัท+ส่วนตัว)" : "รายจ่ายเดือนนี้";
+        const pendT = allWs.reduce((s, t) => s + Number(t.remainingAmount || 0), 0);
+        k1v.textContent = fmtMoney(incT); k1v.classList.add("income"); k1l.textContent = "รายรับเดือนนี้ (บริษัท)";
+        k2v.textContent = fmtMoney(expT); k2l.textContent = incPersonal ? "รายจ่ายรวม (บริษัท+ส่วนตัว)" : "รายจ่ายเดือนนี้";
+        k3v.textContent = fmtMoney(incT - expT); k3l.textContent = "คงเหลือ / กำไรสุทธิ";
+        k4v.textContent = fmtMoney(pendT); k4l.textContent = "ยอดรอชำระทั้งหมด";
+      } else {
+        const monthT = allWs.filter(t => t.status !== "pending" && (t.actualDate || t.date).startsWith(month)).reduce((s, t) => s + Number(t.paidAmount || 0), 0);
+        const todayT = allWs.filter(t => t.status !== "pending" && (t.actualDate || t.date) === today).reduce((s, t) => s + Number(t.paidAmount || 0), 0);
+        const pendT = allWs.reduce((s, t) => s + Number(t.remainingAmount || 0), 0);
+        const countM = allWs.filter(t => (t.actualDate || t.date).startsWith(month)).length;
+        k1v.textContent = fmtMoney(monthT); k1v.classList.remove("income"); k1l.textContent = "รายจ่ายเดือนนี้ (ส่วนตัว)";
+        k2v.textContent = fmtMoney(todayT); k2l.textContent = "รายจ่ายวันนี้";
+        k3v.textContent = fmtMoney(pendT); k3l.textContent = "ยอดรอชำระทั้งหมด";
+        k4v.textContent = `${countM} รายการ`; k4l.textContent = "จำนวนรายการเดือนนี้";
       }
 
       const todayMap = {}; let todaySum = 0;
@@ -1440,7 +1384,12 @@
     }
     function openMonthDetail(ym) { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && (t.actualDate || t.date).startsWith(ym)); document.getElementById("month-modal-title").textContent = `รายละเอียดเดือน ${ym}`; document.getElementById("month-modal-body").innerHTML = renderTxRows(list); document.getElementById("month-modal").classList.add("show"); lucide.createIcons(); }
     window.closeModal = (id) => document.getElementById(id).classList.remove("show");
-    window.softDeleteTx = async (id) => { await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: true }); toast("ย้ายลงถังขยะแล้ว"); };
+    window.softDeleteTx = async (id) => {
+      await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: true });
+      const idx = state.transactions.findIndex(x => x.id === id);
+      if (idx !== -1) state.transactions[idx].deleted = true;
+      saveLocalCache(); refreshAll(); toast("ย้ายลงถังขยะแล้ว");
+    };
 
     // ============ PENDING / HISTORY / INCOME / CALENDAR / SCAN / SETTINGS ============
     window.renderPending = () => {
@@ -1454,8 +1403,8 @@
       document.getElementById("pay-modal-info").textContent = `${t.subItem} (คงเหลือ ${fmtMoney(t.remainingAmount)})`;
       document.getElementById("pay-actual-date").value = toISODate(new Date());
       document.getElementById("pay-actual-amt").value = t.remainingAmount;
-      const pm = document.getElementById("pay-method-btn"); pm.classList.add("placeholder"); pm.querySelector("span").textContent = "เลือกช่องทางการจ่าย";
-      const pb = document.getElementById("pay-bank-btn"); pb.classList.add("placeholder"); pb.querySelector("span").textContent = "เลือกธนาคารที่โอน";
+      const pm = document.getElementById("pay-method-btn"); pm.classList.add("placeholder"); pm.querySelector(".pt-val").textContent = "เลือกช่องทางการจ่าย";
+      const pb = document.getElementById("pay-bank-btn"); pb.classList.add("placeholder"); pb.querySelector(".pt-val").textContent = "เลือกธนาคารที่โอน";
       document.getElementById("pay-modal").classList.add("show");
     };
     window.confirmPendingPayment = async () => {
@@ -1463,11 +1412,9 @@
       const payDate = document.getElementById("pay-actual-date").value, payAmt = Number(document.getElementById("pay-actual-amt").value || 0);
       if (payAmt <= 0) return;
       const newRem = Math.max(0, t.remainingAmount - payAmt);
-      await window._fb.updateDoc(window._fb.doc(window._db, "transactions", t.id), {
-        paidAmount: Number(t.paidAmount || 0) + payAmt, remainingAmount: newRem, actualDate: payDate,
-        status: newRem === 0 ? "paid" : "partial", method: state.payMethodVal, bank: state.payBankVal
-      });
-      closeModal("pay-modal");
+      const patch = { paidAmount: Number(t.paidAmount || 0) + payAmt, remainingAmount: newRem, actualDate: payDate, status: newRem === 0 ? "paid" : "partial", method: state.payMethodVal, bank: state.payBankVal };
+      await window._fb.updateDoc(window._fb.doc(window._db, "transactions", t.id), patch);
+      Object.assign(t, patch); saveLocalCache(); refreshAll(); closeModal("pay-modal");
       window.showSuccessPopup("บันทึกการชำระสำเร็จ", `ลงวันที่ ${payDate}`);
     };
     window.toggleHistorySort = () => { state.historySort = state.historySort === "desc" ? "asc" : "desc"; document.getElementById("history-sort-btn").textContent = state.historySort === "desc" ? "ใหม่สุด → เก่าสุด" : "เก่าสุด → ใหม่สุด"; renderHistory(); };
@@ -1475,7 +1422,9 @@
     window.saveIncome = async () => {
       const date = document.getElementById("inc-date").value, amount = Number(document.getElementById("inc-amount").value || 0), title = document.getElementById("inc-title").value.trim();
       if (!amount || !title) { toast("กรุณากรอกข้อมูลให้ครบ"); return; }
-      await window._fb.addDoc(window._fb.collection(window._db, "incomes"), { date, amount, title, desc: document.getElementById("inc-desc").value.trim(), deleted: false, createdAt: Date.now() });
+      const payload = { date, amount, title, desc: document.getElementById("inc-desc").value.trim(), deleted: false, createdAt: Date.now() };
+      const ref = await window._fb.addDoc(window._fb.collection(window._db, "incomes"), payload);
+      state.incomes.push({ id: ref.id, ...payload }); saveLocalCache(); refreshAll();
       document.getElementById("inc-amount").value = ""; document.getElementById("inc-title").value = ""; document.getElementById("inc-desc").value = "";
       window.showSuccessPopup("บันทึกรายรับสำเร็จ", "พร้อมกรอกรายการถัดไปได้เลย");
     };
@@ -1523,64 +1472,36 @@
       document.getElementById("set-banks-list").innerHTML = cfg.banks.map((b, i) => `<div class="tx-row" style="padding:6px 0"><span style="display:flex;align-items:center;gap:6px">${b.logo ? `<img src="${b.logo}" style="width:18px;height:18px;border-radius:50%;object-fit:cover" />` : `<i data-lucide="landmark" style="width:15px;height:15px"></i>`} ${b.name}</span><button class="btn btn-sm btn-danger" onclick="delBank(${i})">ลบ</button></div>`).join("");
       renderTrash(); lucide.createIcons();
     };
-
     async function persistSettings() {
       try { localStorage.setItem("wip_settings_cache", JSON.stringify(state.settings)); } catch {}
       applyBrandUI();
-      if (!window._fb || !window._db) {
-        toast("กำลังรอเชื่อมต่อ Firebase...");
-        return;
-      }
-      try {
-        await window._fb.setDoc(window._fb.doc(window._db, "settings", "global"), state.settings);
-      } catch (e) {
-        toast("ซิงค์ขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบ Rules"));
-        throw e;
-      }
+      if (!window._fb || !window._db) { toast("กำลังรอเชื่อมต่อ Firebase..."); return; }
+      try { await window._fb.setDoc(window._fb.doc(window._db, "settings", "global"), state.settings); }
+      catch (e) { toast("ซิงค์ขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบ Rules")); throw e; }
     }
-
     window.saveGeneralSettings = async () => {
       try {
-        const newTitle = document.getElementById("set-title").value.trim();
-        if (newTitle) state.settings[state.workspace].title = newTitle;
-        const p1 = document.getElementById("set-pin-app").value.trim();
-        const p2 = document.getElementById("set-pin-personal").value.trim();
-        if (p1.length === 4) state.settings.pinApp = p1;
-        if (p2.length === 4) state.settings.pinPersonal = p2;
-        await persistSettings();
-        window.showSuccessPopup("บันทึกสำเร็จ", "ซิงค์ข้อมูลทั่วไปทุกเครื่องแล้ว");
+        const newTitle = document.getElementById("set-title").value.trim(); if (newTitle) state.settings[state.workspace].title = newTitle;
+        const p1 = document.getElementById("set-pin-app").value.trim(), p2 = document.getElementById("set-pin-personal").value.trim();
+        if (p1.length === 4) state.settings.pinApp = p1; if (p2.length === 4) state.settings.pinPersonal = p2;
+        await persistSettings(); window.showSuccessPopup("บันทึกสำเร็จ", "ซิงค์ข้อมูลทั่วไปทุกเครื่องแล้ว");
       } catch (e) { console.error(e); }
     };
-
     window.uploadBrandLogo = async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      try {
-        toast("กำลังย่อรูปและซิงค์ขึ้น Firebase...");
-        const dataUrl = await compressImage(f, 200, 0.78);
-        state.settings[state.workspace].logo = dataUrl;
-        await persistSettings();
-        window.showSuccessPopup("อัปเดตโลโก้สำเร็จ", "ซิงค์ขึ้นทุกเครื่องเรียบร้อยแล้ว");
-      } catch (err) { console.error(err); }
+      try { toast("กำลังย่อรูปและซิงค์ขึ้น Firebase..."); state.settings[state.workspace].logo = await compressImage(f, 200, 0.78); await persistSettings(); window.showSuccessPopup("อัปเดตโลโก้สำเร็จ", "ซิงค์ขึ้นทุกเครื่องเรียบร้อยแล้ว"); } catch (err) { console.error(err); }
     };
-
     window.addSubItemSetting = async () => { const n = document.getElementById("new-sub-name").value.trim(), c = document.getElementById("new-cat-name").value.trim(); if (!n || !c) return; state.settings[state.workspace].subItems.push({ name: n, category: c }); document.getElementById("new-sub-name").value = ""; document.getElementById("new-cat-name").value = ""; await persistSettings(); renderSettings(); toast("เพิ่มรายการย่อยแล้ว"); };
     window.delSubItem = async (i) => { state.settings[state.workspace].subItems.splice(i, 1); await persistSettings(); renderSettings(); };
     window.addPaymentMethod = async () => { const n = document.getElementById("new-method-name").value.trim(); if (!n) return; state.settings[state.workspace].methods.push(n); document.getElementById("new-method-name").value = ""; await persistSettings(); renderSettings(); toast("เพิ่มช่องทางแล้ว"); };
     window.delMethod = async (i) => { state.settings[state.workspace].methods.splice(i, 1); await persistSettings(); renderSettings(); };
-    window.addBankSetting = async () => {
-      const n = document.getElementById("new-bank-name").value.trim(); if (!n) return;
-      const f = document.getElementById("new-bank-logo").files[0];
-      const logo = f ? await compressImage(f, 120, 0.78) : "";
-      state.settings[state.workspace].banks.push({ name: n, logo });
-      document.getElementById("new-bank-name").value = ""; document.getElementById("new-bank-logo").value = "";
-      await persistSettings(); renderSettings(); toast("เพิ่มธนาคารแล้ว");
-    };
+    window.addBankSetting = async () => { const n = document.getElementById("new-bank-name").value.trim(); if (!n) return; const f = document.getElementById("new-bank-logo").files[0]; state.settings[state.workspace].banks.push({ name: n, logo: f ? await compressImage(f, 120, 0.78) : "" }); document.getElementById("new-bank-name").value = ""; document.getElementById("new-bank-logo").value = ""; await persistSettings(); renderSettings(); toast("เพิ่มธนาคารแล้ว"); };
     window.delBank = async (i) => { state.settings[state.workspace].banks.splice(i, 1); await persistSettings(); renderSettings(); };
     window.changeLanguage = async (l) => { state.settings.lang = l; await persistSettings(); renderNavs(); toast("เปลี่ยนภาษาแล้ว"); };
     window.saveGeminiKey = async () => { state.settings.geminiKey = document.getElementById("set-gemini-key").value.trim(); await persistSettings(); toast("บันทึก Key แล้ว"); };
     window.renderTrash = () => { const list = state.transactions.filter(t => t.deleted && t.workspace === state.workspace); document.getElementById("trash-list").innerHTML = list.length ? list.map(t => `<div class="tx-row" style="padding:6px 0"><div><strong>${t.subItem}</strong> <span class="muted">${fmtMoney(t.fullAmount)}</span></div><div style="display:flex;gap:5px"><button class="btn btn-sm" onclick="restoreTx('${t.id}')">กู้คืน</button><button class="btn btn-sm btn-danger" onclick="hardDeleteTx('${t.id}')">ลบถาวร</button></div></div>`).join("") : `<div class="muted">ถังขยะว่างเปล่า</div>`; };
-    window.restoreTx = async (id) => { await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: false }); toast("กู้คืนแล้ว"); };
-    window.hardDeleteTx = async (id) => { await window._fb.deleteDoc(window._fb.doc(window._db, "transactions", id)); toast("ลบถาวรแล้ว"); };
+    window.restoreTx = async (id) => { await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: false }); const idx = state.transactions.findIndex(x => x.id === id); if (idx !== -1) state.transactions[idx].deleted = false; saveLocalCache(); refreshAll(); toast("กู้คืนแล้ว"); };
+    window.hardDeleteTx = async (id) => { await window._fb.deleteDoc(window._fb.doc(window._db, "transactions", id)); state.transactions = state.transactions.filter(x => x.id !== id); saveLocalCache(); refreshAll(); toast("ลบถาวรแล้ว"); };
   </script>
 </body>
 </html>
