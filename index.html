@@ -279,6 +279,7 @@
     .tx-row:last-child { border-bottom: none; }
     .tx-left { min-width: 0; flex: 1; }
     .tx-title { font-size: 13px; font-weight: 600; }
+    .tx-docno { display: inline-block; font-size: 10px; font-weight: 600; color: #374151; background: #f3f4f6; padding: 1px 6px; border-radius: 6px; margin-bottom: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .tx-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
     .tx-bank { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-muted); margin-top: 3px; background: var(--accent-soft); padding: 1px 7px; border-radius: 99px; }
     .tx-bank img { width: 12px; height: 12px; border-radius: 50%; object-fit: cover; }
@@ -301,13 +302,8 @@
     .entry-item-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafbfc; }
     .entry-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
 
-    /* ============ CALENDAR (UPGRADED DESIGN) ============ */
-    .cal-month-heading {
-      font-size: 16.5px;
-      font-weight: 700;
-      color: #111827;
-      letter-spacing: -0.01em;
-    }
+    /* ============ CALENDAR ============ */
+    .cal-month-heading { font-size: 16.5px; font-weight: 700; color: #111827; letter-spacing: -0.01em; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .cal-dow { font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 6px 0; }
     .cal-day {
@@ -321,20 +317,18 @@
     .cal-day.selected { background: #111827; color: #fff; font-weight: 700; }
     .cal-dots { display: flex; gap: 3px; align-items: center; justify-content: center; min-height: 6px; }
     .cal-dot { width: 5.5px; height: 5.5px; border-radius: 50%; }
-    .cal-dot.important { background: #dc2626; } /* แดง: โน้ตสำคัญ / กำหนดการสำคัญ */
-    .cal-dot.expense { background: #f59e0b; }   /* เหลือง/ส้ม: มีค่าใช้จ่าย */
-    .cal-dot.note { background: #059669; }      /* เขียว: โน้ตทั่วไป */
+    .cal-dot.important { background: #dc2626; }
+    .cal-dot.expense { background: #f59e0b; }
+    .cal-dot.note { background: #059669; }
     .cal-day.selected .cal-dot.important { background: #fca5a5; }
     .cal-day.selected .cal-dot.expense { background: #fcd34d; }
     .cal-day.selected .cal-dot.note { background: #6ee7b7; }
-
     .cal-legend {
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
       margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
       font-size: 11px; font-weight: 600; color: var(--text-muted);
     }
     .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
-
     .cal-detail-header {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
@@ -357,12 +351,8 @@
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       font-family: inherit;
     }
-    .note-type-btn.active-important {
-      background: var(--danger-soft); color: var(--danger); border-color: #fca5a5;
-    }
-    .note-type-btn.active-normal {
-      background: var(--success-soft); color: var(--success); border-color: #86efac;
-    }
+    .note-type-btn.active-important { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
+    .note-type-btn.active-normal { background: var(--success-soft); color: var(--success); border-color: #86efac; }
     .cal-item-card {
       background: #fff; border: 1px solid var(--border); border-radius: 10px;
       padding: 9px 11px; margin-bottom: 6px; display: flex; align-items: center;
@@ -541,9 +531,12 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-header" style="margin-bottom:0">
+            <div class="card-header" style="margin-bottom:0;flex-wrap:wrap">
               <div><div class="muted">ยอดใช้จ่ายรวมที่ชำระแล้ว</div><div style="font-size:19px;font-weight:700" id="overview-month-total">฿0</div></div>
-              <input type="month" id="overview-month" class="form-control" style="width:auto;max-width:150px" onchange="renderOverview()" />
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <input type="month" id="overview-month" class="form-control" style="width:auto;max-width:142px" onchange="renderOverview()" />
+                <button type="button" class="btn btn-primary btn-sm" style="min-height:36px;padding:0 12px" onclick="printMonthlyPDF()"><i data-lucide="printer"></i> พิมพ์ PDF (A4)</button>
+              </div>
             </div>
           </div>
           <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="layers"></i> สัดส่วนรายจ่ายตามหมวดหมู่</div></div><div id="category-breakdown-list"></div></div>
@@ -602,7 +595,7 @@
           <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="history"></i> ประวัติย้อนหลัง (Real-time)</div><button class="btn btn-sm" onclick="toggleHistorySort()" id="history-sort-btn">ใหม่สุด → เก่าสุด</button></div><div id="history-list"></div></div>
         </section>
 
-        <!-- CALENDAR (UPGRADED) -->
+        <!-- CALENDAR -->
         <section id="tab-calendar" class="tab-pane">
           <div class="card">
             <div class="card-header" style="margin-bottom:12px">
@@ -630,10 +623,8 @@
               <span class="badge" id="cal-day-exp-badge" style="font-weight:700">ค่าใช้จ่าย ฿0</span>
             </div>
 
-            <!-- 1. รายการที่บันทึกไว้ในวันนี้ (แจ้งเตือน / โน้ต / ค่าใช้จ่ายจริง) -->
             <div id="cal-day-summary-list" style="margin-bottom:12px"></div>
 
-            <!-- 2. เพิ่มกำหนดการ / แจ้งเตือน -->
             <div class="cal-section-box">
               <div class="cal-section-title"><i data-lucide="bell"></i> เพิ่มกำหนดการ / แจ้งเตือน</div>
               <div class="cal-note-type-row">
@@ -651,7 +642,6 @@
               <button type="button" class="btn btn-primary btn-block" onclick="addReminder()"><i data-lucide="plus"></i> บันทึกกำหนดการ / แจ้งเตือน</button>
             </div>
 
-            <!-- 3. โน้ตเพิ่มเติมประจำวัน -->
             <div class="cal-section-box">
               <div class="cal-section-title"><i data-lucide="sticky-note"></i> โน้ตเพิ่มเติมประจำวัน</div>
               <textarea id="cal-note-text" rows="3" placeholder="จดรายละเอียดเพิ่มเติมสำหรับวันนี้..."></textarea>
@@ -890,6 +880,12 @@
   <!-- LOGIC -->
   <script>
     const DEFAULT_LOGO = "https://lh3.googleusercontent.com/d/1ij-vXM9rSr_ZKHq-AwM6Cm1NaQS9Pg0c";
+    const COLORFUL_PALETTE = [
+      "#ef4444", "#f97316", "#f59e0b", "#3b82f6", "#10b981",
+      "#8b5cf6", "#ec4899", "#06b6d4", "#84cc16", "#6366f1",
+      "#f43f5e", "#14b8a6", "#eab308", "#a855f7", "#0ea5e9"
+    ];
+
     const DEFAULT_PERSONAL_SUBS = [
       { name: "โอนให้พ่อ", category: "ครอบครัว" }, { name: "โอนให้แม่", category: "ครอบครัว" },
       { name: "โอนให้น้องสาว", category: "ครอบครัว" }, { name: "โอนให้อื่นๆในครอบครัว", category: "ครอบครัว" },
@@ -962,6 +958,35 @@
       if (parts.length > 2) v = parts[0] + "." + parts.slice(1).join("");
       el.value = v;
     };
+
+    // AUTO-RUNNING DOCUMENT NUMBER: e.g. EXP010127001 (prefix + DDMMYY + 3-digit sequence)
+    function formatDDMMYY(isoDate) {
+      const parts = (isoDate || toISODate(new Date())).split("-");
+      const yy = (parts[0] || "27").slice(-2);
+      const mm = parts[1] || "01";
+      const dd = parts[2] || "01";
+      return `${dd}${mm}${yy}`;
+    }
+    function generateNextDocNo(prefix, isoDate, list, ws) {
+      const code = formatDDMMYY(isoDate);
+      const base = `${prefix}${code}`;
+      const existing = list.filter(x => (!ws || x.workspace === ws) && (x.date === isoDate || (x.docNo && x.docNo.startsWith(base))));
+      let maxSeq = existing.length;
+      existing.forEach(x => {
+        if (x.docNo && x.docNo.startsWith(base)) {
+          const seq = parseInt(x.docNo.slice(base.length), 10);
+          if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
+        }
+      });
+      return `${base}${String(maxSeq + 1).padStart(3, "0")}`;
+    }
+    function getDisplayDocNo(t, fallbackList) {
+      if (t.docNo) return t.docNo;
+      const base = `EXP${formatDDMMYY(t.date || t.actualDate)}`;
+      const sameDay = (fallbackList || state.transactions).filter(x => x.workspace === t.workspace && (x.date || x.actualDate) === (t.date || t.actualDate)).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const idx = sameDay.findIndex(x => x.id === t.id);
+      return `${base}${String((idx >= 0 ? idx : 0) + 1).padStart(3, "0")}`;
+    }
 
     const TABS = [
       { id: "overview", icon: "layout-grid", th: "ภาพรวม", en: "Overview" },
@@ -1306,7 +1331,7 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // ============ SAVE ENTRIES ============
+    // ============ SAVE ENTRIES (WITH AUTO DOC NO. EXPDDMMYY001) ============
     window.saveEntries = async () => {
       const ws = state.workspace;
       const dateInput = document.getElementById(`add-date-${ws}`);
@@ -1314,6 +1339,7 @@
       const cards = document.querySelectorAll(`#entry-items-${ws} .entry-item-card`);
       const itemsToSave = [];
 
+      const existingPool = [...state.transactions];
       for (const c of cards) {
         const subItem = c.dataset.subItem || "";
         const category = c.dataset.category || "";
@@ -1321,7 +1347,9 @@
         const status = c.dataset.status || "";
         if (!subItem || fullAmount <= 0 || !status) continue;
         const paidAmount = status === "paid" ? fullAmount : status === "partial" ? Number((c.querySelector(".e-paid")?.value || "").replace(/,/g, "") || 0) : 0;
-        itemsToSave.push({
+        const docNo = generateNextDocNo("EXP", date, existingPool, ws);
+        const item = {
+          docNo,
           workspace: ws,
           date,
           actualDate: date,
@@ -1336,7 +1364,9 @@
           bank: c.dataset.bank || "",
           deleted: false,
           createdAt: Date.now() + itemsToSave.length
-        });
+        };
+        existingPool.push(item);
+        itemsToSave.push(item);
       }
 
       if (!itemsToSave.length) {
@@ -1360,7 +1390,7 @@
           if (tIdx !== -1) state.transactions[tIdx].id = ref.id;
         }
         window.saveLocalCache();
-        window.showSuccessPopup("บันทึกสำเร็จ", `ซิงค์ขึ้นระบบแล้ว ${itemsToSave.length} รายการ`);
+        window.showSuccessPopup("บันทึกสำเร็จ", `เลขที่ ${itemsToSave[itemsToSave.length - 1].docNo} • ซิงค์แล้ว`);
       } catch (e) {
         console.error("saveEntries error:", e);
         toast("บันทึกในเครื่องแล้ว แต่ซิงค์ Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
@@ -1435,7 +1465,7 @@
       } catch (e) { toast("แก้ไขไม่สำเร็จ: " + (e.message || "")); }
     };
 
-    // ============ OVERVIEW & CHARTS ============
+    // ============ OVERVIEW & CHARTS (COLORFUL DOUGHNUT WHEEL) ============
     let dailyChartInst = null, monthlyChartInst = null;
     window.renderOverview = () => {
       const q = (document.getElementById("global-search")?.value || "").trim().toLowerCase();
@@ -1476,10 +1506,19 @@
       document.getElementById("daily-total-label").textContent = fmtMoney(todaySum);
       document.getElementById("daily-chart-empty").style.display = todaySum > 0 ? "none" : "block";
       if (dailyChartInst) dailyChartInst.destroy();
+      const dKeys = Object.keys(todayMap);
       dailyChartInst = new Chart(document.getElementById("dailyChart"), {
         type: "doughnut",
-        data: { labels: Object.keys(todayMap), datasets: [{ data: Object.values(todayMap), backgroundColor: ["#111827","#4b5563","#6b7280","#9ca3af","#d1d5db"] }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 9, font: { size: 10.5 } } } } }
+        data: {
+          labels: dKeys,
+          datasets: [{
+            data: Object.values(todayMap),
+            backgroundColor: dKeys.map((_, idx) => COLORFUL_PALETTE[idx % COLORFUL_PALETTE.length]),
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } } }
       });
 
       const mSums = Array(12).fill(0);
@@ -1491,7 +1530,7 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, onClick: (_, els) => { if (els.length) openMonthDetail(`${year}-${String(els[0].index + 1).padStart(2, "0")}`); } }
       });
 
-      const monthTx = allWs.filter(t => q ? `${t.subItem} ${t.category} ${t.description} ${t.bank}`.toLowerCase().includes(q) : (t.actualDate || t.date).startsWith(month)).sort((a, b) => (b.actualDate || b.date).localeCompare(a.actualDate || a.date));
+      const monthTx = allWs.filter(t => q ? `${t.docNo || ""} ${t.subItem} ${t.category} ${t.description} ${t.bank}`.toLowerCase().includes(q) : (t.actualDate || t.date).startsWith(month)).sort((a, b) => (b.actualDate || b.date).localeCompare(a.actualDate || a.date));
       const monthPaid = monthTx.filter(t => t.status !== "pending").reduce((s, t) => s + Number(t.paidAmount || 0), 0);
       document.getElementById("overview-month-total").textContent = fmtMoney(monthPaid);
 
@@ -1501,21 +1540,247 @@
         if (!catMap[t.category]) catMap[t.category] = { total: 0, subs: {} };
         catMap[t.category].total += a; catMap[t.category].subs[t.subItem] = (catMap[t.category].subs[t.subItem] || 0) + a;
       });
-      document.getElementById("category-breakdown-list").innerHTML = Object.entries(catMap).sort((a, b) => b[1].total - a[1].total).map(([cat, info]) => {
+      document.getElementById("category-breakdown-list").innerHTML = Object.entries(catMap).sort((a, b) => b[1].total - a[1].total).map(([cat, info], idx) => {
         const pct = monthPaid > 0 ? ((info.total / monthPaid) * 100).toFixed(1) : 0;
+        const barColor = COLORFUL_PALETTE[idx % COLORFUL_PALETTE.length];
         const subs = Object.entries(info.subs).map(([sn, sv]) => `<span class="cat-sub-chip">${sn} ${monthPaid > 0 ? ((sv / monthPaid) * 100).toFixed(1) : 0}%</span>`).join("");
-        return `<div class="cat-group"><div class="cat-group-head"><span>${cat}</span><span>${pct}% (${fmtMoney(info.total)})</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%"></div></div><div class="cat-sub-list">${subs}</div></div>`;
+        return `<div class="cat-group"><div class="cat-group-head"><span>${cat}</span><span>${pct}% (${fmtMoney(info.total)})</span></div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%;background:${barColor}"></div></div><div class="cat-sub-list">${subs}</div></div>`;
       }).join("") || `<div class="empty-state">ยังไม่มีข้อมูลในเดือนนี้</div>`;
 
       document.getElementById("overview-tx-list").innerHTML = renderTxRows(monthTx);
       if (window.lucide) lucide.createIcons();
     };
 
+    // ============ PRINT MONTHLY A4 PDF REPORT (iPhone / iPad / MacBook) ============
+    function formatThaiMonthYear(ym) {
+      if (!ym) return "";
+      const [y, m] = ym.split("-").map(Number);
+      const thM = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      return `${thM[m - 1]} ${y + 543}`;
+    }
+    window.printMonthlyPDF = () => {
+      const month = document.getElementById("overview-month").value || toISODate(new Date()).slice(0, 7);
+      const ws = state.workspace;
+      const cfg = state.settings[ws];
+      const logo = cfg.logo || DEFAULT_LOGO;
+      const title = cfg.title || "What I Paid";
+      const wsLabel = ws === "company" ? "บริษัท" : "ส่วนตัว";
+      const monthLabel = formatThaiMonthYear(month);
+      const todayIso = toISODate(new Date());
+      const reportDocNo = `RPT${formatDDMMYY(todayIso)}001`;
+
+      const monthTx = state.transactions
+        .filter(t => !t.deleted && t.workspace === ws && (t.actualDate || t.date).startsWith(month))
+        .sort((a, b) => (a.actualDate || a.date).localeCompare(b.actualDate || b.date));
+
+      const paidTx = monthTx.filter(t => t.status !== "pending");
+      const totalPaid = paidTx.reduce((s, t) => s + Number(t.paidAmount || 0), 0);
+      const totalPending = monthTx.reduce((s, t) => s + Number(t.remainingAmount || 0), 0);
+      const totalInc = ws === "company"
+        ? state.incomes.filter(i => !i.deleted && i.date.startsWith(month)).reduce((s, i) => s + Number(i.amount || 0), 0)
+        : 0;
+
+      const catMap = {};
+      paidTx.forEach(t => {
+        const a = Number(t.paidAmount || 0);
+        if (!catMap[t.category]) catMap[t.category] = { total: 0, count: 0 };
+        catMap[t.category].total += a;
+        catMap[t.category].count += 1;
+      });
+      const catSorted = Object.entries(catMap).sort((a, b) => b[1].total - a[1].total);
+      const topCat = catSorted[0]?.[0] || "-";
+
+      const catRowsHtml = catSorted.map(([cat, info], idx) => {
+        const pct = totalPaid > 0 ? ((info.total / totalPaid) * 100).toFixed(1) : "0.0";
+        const color = COLORFUL_PALETTE[idx % COLORFUL_PALETTE.length];
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};margin-right:6px;"></span><strong>${cat}</strong></td>
+          <td style="text-align:center">${info.count}</td>
+          <td style="text-align:right"><strong>${fmtMoney(info.total)}</strong></td>
+          <td style="text-align:right">${pct}%</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="5" style="text-align:center;color:#6b7280;padding:18px;">ไม่มีรายการในเดือนนี้</td></tr>`;
+
+      const detailRowsHtml = monthTx.map((t, idx) => {
+        const dNo = getDisplayDocNo(t, state.transactions);
+        const stLabel = t.status === "paid" ? "ชำระแล้ว" : t.status === "partial" ? "บางส่วน" : "รอชำระ";
+        return `<tr>
+          <td style="text-align:center">${idx + 1}</td>
+          <td style="font-family:monospace;font-size:10px">${dNo}</td>
+          <td>${t.actualDate || t.date}</td>
+          <td><strong>${t.subItem}</strong>${t.description ? `<br/><span style="font-size:10px;color:#6b7280">${t.description}</span>` : ""}</td>
+          <td>${t.category}</td>
+          <td>${t.bank || t.method || "-"}</td>
+          <td style="text-align:center">${stLabel}</td>
+          <td style="text-align:right"><strong>${fmtMoney(t.status === "pending" ? t.fullAmount : t.paidAmount)}</strong></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;color:#6b7280;padding:18px;">ไม่มีรายละเอียดรายการ</td></tr>`;
+
+      const win = window.open("", "_blank");
+      if (!win) {
+        toast("กรุณาอนุญาตป๊อปอัป (Pop-up) เพื่อพิมพ์ PDF");
+        return;
+      }
+      win.document.write(`<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>แบบสรุปยอดรายจ่าย ประจำเดือน ${monthLabel}</title>
+  <style>
+    @page { size: A4 portrait; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      color: #111827; font-size: 12px; line-height: 1.45; margin: 0; padding: 0; background: #fff;
+    }
+    .no-print {
+      display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px;
+      background: #f3f4f6; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0;
+    }
+    .no-print button {
+      border: 1px solid #111827; background: #111827; color: #fff;
+      padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .no-print button.sec { background: #fff; color: #111827; }
+    .page { max-width: 210mm; margin: 0 auto; padding: 14mm 12mm; }
+    .page-break { page-break-before: always; break-before: page; }
+    .doc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid #111827; padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .doc-brand { display: flex; align-items: center; gap: 12px; }
+    .doc-logo { width: 52px; height: 52px; border-radius: 50%; object-fit: contain; border: 1px solid #e5e7eb; }
+    .doc-title { font-size: 18px; font-weight: 800; margin: 0; }
+    .doc-sub { font-size: 12px; color: #4b5563; margin-top: 2px; }
+    .doc-meta { text-align: right; font-size: 11px; color: #374151; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+    .kpi-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; background: #f9fafb; }
+    .kpi-val { font-size: 16px; font-weight: 800; color: #111827; }
+    .kpi-lbl { font-size: 10.5px; color: #6b7280; margin-top: 2px; }
+    h2 { font-size: 14px; font-weight: 700; margin: 14px 0 8px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px; }
+    th, td { border: 1px solid #e5e7eb; padding: 7px 8px; text-align: left; vertical-align: top; }
+    th { background: #111827; color: #fff; font-weight: 600; }
+    tr:nth-child(even) td { background: #f9fafb; }
+    .foot-note { font-size: 10.5px; color: #6b7280; margin-top: 16px; display: flex; justify-content: space-between; }
+    @media print { .no-print { display: none !important; } .page { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="sec" onclick="window.close()">ปิดหน้าต่าง</button>
+    <button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>
+  </div>
+
+  <!-- PAGE 1: SUMMARY OVERVIEW -->
+  <div class="page">
+    <div class="doc-header">
+      <div class="doc-brand">
+        <img class="doc-logo" src="${logo}" alt="Logo" />
+        <div>
+          <h1 class="doc-title">แบบสรุปยอดรายจ่าย ประจำเดือน ${monthLabel}</h1>
+          <div class="doc-sub">${title} (${wsLabel})</div>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div><strong>เลขที่เอกสาร:</strong> ${reportDocNo}</div>
+        <div><strong>วันที่พิมพ์:</strong> ${formatThaiDateLabel(todayIso)}</div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-box"><div class="kpi-val">${fmtMoney(totalPaid)}</div><div class="kpi-lbl">ยอดรายจ่ายที่ชำระแล้ว</div></div>
+      <div class="kpi-box"><div class="kpi-val">${fmtMoney(totalPending)}</div><div class="kpi-lbl">ยอดรอชำระคงค้าง</div></div>
+      <div class="kpi-box"><div class="kpi-val">${monthTx.length} รายการ</div><div class="kpi-lbl">จำนวนรายการทั้งหมด</div></div>
+      <div class="kpi-box"><div class="kpi-val" style="font-size:13px">${topCat}</div><div class="kpi-lbl">หมวดหมู่ที่ใช้จ่ายสูงสุด</div></div>
+    </div>
+
+    ${ws === "company" ? `<div style="margin-bottom:14px;padding:10px 12px;border:1px solid #d1fae5;background:#ecfdf5;border-radius:10px;font-size:12px;">
+      <strong>รายรับบริษัทเดือนนี้:</strong> ${fmtMoney(totalInc)} &nbsp;|&nbsp; <strong>คงเหลือ / กำไรสุทธิ:</strong> ${fmtMoney(totalInc - totalPaid)}
+    </div>` : ""}
+
+    <h2>สรุปยอดตามหมวดหมู่ (เรียงจากใช้จ่ายมากสุด → น้อยสุด)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:42px;text-align:center">#</th>
+          <th>หมวดหมู่</th>
+          <th style="width:80px;text-align:center">จำนวนรายการ</th>
+          <th style="width:120px;text-align:right">ยอดเงินรวม</th>
+          <th style="width:80px;text-align:right">สัดส่วน</th>
+        </tr>
+      </thead>
+      <tbody>${catRowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <th colspan="3" style="text-align:right">รวมยอดชำระแล้วทั้งสิ้น</th>
+          <th style="text-align:right">${fmtMoney(totalPaid)}</th>
+          <th style="text-align:right">100.0%</th>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="foot-note">
+      <span>เอกสารสรุปอัตโนมัติจากระบบ What I Paid</span>
+      <span>หน้า 1 (ภาพรวมสรุปประจำเดือน)</span>
+    </div>
+  </div>
+
+  <!-- PAGE 2+: DETAILED TRANSACTIONS -->
+  <div class="page page-break">
+    <div class="doc-header">
+      <div class="doc-brand">
+        <img class="doc-logo" src="${logo}" alt="Logo" />
+        <div>
+          <h1 class="doc-title" style="font-size:16px">รายละเอียดรายการรายจ่าย ประจำเดือน ${monthLabel}</h1>
+          <div class="doc-sub">${title} (${wsLabel})</div>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div><strong>เลขที่เอกสาร:</strong> ${reportDocNo}</div>
+        <div><strong>รวมทั้งหมด:</strong> ${monthTx.length} รายการ</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30px;text-align:center">#</th>
+          <th style="width:92px">เลขที่เอกสาร</th>
+          <th style="width:72px">วันที่</th>
+          <th>รายการ / รายละเอียด</th>
+          <th style="width:90px">หมวดหมู่</th>
+          <th style="width:85px">ช่องทาง/ธนาคาร</th>
+          <th style="width:62px;text-align:center">สถานะ</th>
+          <th style="width:80px;text-align:right">จำนวนเงิน</th>
+        </tr>
+      </thead>
+      <tbody>${detailRowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <th colspan="7" style="text-align:right">รวมยอดชำระแล้ว</th>
+          <th style="text-align:right">${fmtMoney(totalPaid)}</th>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="foot-note">
+      <span>เอกสารเลขที่ ${reportDocNo}</span>
+      <span>หน้าที่ 2+ (รายละเอียดรายการ)</span>
+    </div>
+  </div>
+</body>
+</html>`);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch {} }, 400);
+    };
+
     function getBankLogo(name) { const b = state.settings[state.workspace].banks.find(x => x.name === name); return b?.logo ? `<img src="${b.logo}" alt="" />` : `<i data-lucide="landmark" style="width:11px;height:11px"></i>`; }
     function renderTxRows(list) {
       if (!list.length) return `<div class="empty-state">ยังไม่มีรายการ</div>`;
       const g = {}; list.forEach(t => { const d = t.actualDate || t.date; (g[d] = g[d] || []).push(t); });
-      return Object.entries(g).map(([d, items]) => `<div class="tx-date-head"><span>${d}</span><span>${items.length} รายการ</span></div>${items.map(t => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${t.subItem}</div><div class="tx-meta">${t.category}${t.description ? " • " + t.description : ""}</div><div class="tx-bank">${getBankLogo(t.bank)} ${t.bank || t.method || "-"}</div></div><div class="tx-right"><div class="tx-amt">${fmtMoney(t.status === "pending" ? t.fullAmount : t.paidAmount)}</div><span class="badge ${t.status}">${t.status === "paid" ? "ชำระแล้ว" : t.status === "partial" ? "บางส่วน" : "รอชำระ"}</span><div class="tx-actions"><button class="btn btn-sm" onclick="openEditModal('${t.id}')">แก้ไข</button><button class="btn btn-sm btn-danger" onclick="softDeleteTx('${t.id}')">ลบ</button></div></div></div>`).join("")}`).join("");
+      return Object.entries(g).map(([d, items]) => `<div class="tx-date-head"><span>${d}</span><span>${items.length} รายการ</span></div>${items.map(t => `<div class="tx-row"><div class="tx-left"><div class="tx-docno">${getDisplayDocNo(t, state.transactions)}</div><div class="tx-title">${t.subItem}</div><div class="tx-meta">${t.category}${t.description ? " • " + t.description : ""}</div><div class="tx-bank">${getBankLogo(t.bank)} ${t.bank || t.method || "-"}</div></div><div class="tx-right"><div class="tx-amt">${fmtMoney(t.status === "pending" ? t.fullAmount : t.paidAmount)}</div><span class="badge ${t.status}">${t.status === "paid" ? "ชำระแล้ว" : t.status === "partial" ? "บางส่วน" : "รอชำระ"}</span><div class="tx-actions"><button class="btn btn-sm" onclick="openEditModal('${t.id}')">แก้ไข</button><button class="btn btn-sm btn-danger" onclick="softDeleteTx('${t.id}')">ลบ</button></div></div></div>`).join("")}`).join("");
     }
     function openMonthDetail(ym) { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && (t.actualDate || t.date).startsWith(ym)); document.getElementById("month-modal-title").textContent = `รายละเอียดเดือน ${ym}`; document.getElementById("month-modal-body").innerHTML = renderTxRows(list); document.getElementById("month-modal").classList.add("show"); if (window.lucide) lucide.createIcons(); }
     window.closeModal = (id) => document.getElementById(id).classList.remove("show");
@@ -1528,7 +1793,7 @@
     window.renderPending = () => {
       const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && t.remainingAmount > 0);
       document.getElementById("pending-total-badge").textContent = `ค้างรวม ${fmtMoney(list.reduce((s, t) => s + Number(t.remainingAmount || 0), 0))}`;
-      document.getElementById("pending-list").innerHTML = list.length ? list.map(t => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${t.subItem}</div><div class="tx-meta">${t.category} • วันที่รับของ ${t.date}</div><div class="muted">เต็ม ${fmtMoney(t.fullAmount)} | จ่ายแล้ว ${fmtMoney(t.paidAmount)}</div></div><div class="tx-right"><div class="tx-amt" style="color:var(--danger)">เหลือ ${fmtMoney(t.remainingAmount)}</div><button class="btn btn-sm btn-primary" style="margin-top:4px" onclick="openPayModal('${t.id}')">บันทึกชำระ</button></div></div>`).join("") : `<div class="empty-state">ไม่มีรายการรอชำระ</div>`;
+      document.getElementById("pending-list").innerHTML = list.length ? list.map(t => `<div class="tx-row"><div class="tx-left"><div class="tx-docno">${getDisplayDocNo(t, state.transactions)}</div><div class="tx-title">${t.subItem}</div><div class="tx-meta">${t.category} • วันที่รับของ ${t.date}</div><div class="muted">เต็ม ${fmtMoney(t.fullAmount)} | จ่ายแล้ว ${fmtMoney(t.paidAmount)}</div></div><div class="tx-right"><div class="tx-amt" style="color:var(--danger)">เหลือ ${fmtMoney(t.remainingAmount)}</div><button class="btn btn-sm btn-primary" style="margin-top:4px" onclick="openPayModal('${t.id}')">บันทึกชำระ</button></div></div>`).join("") : `<div class="empty-state">ไม่มีรายการรอชำระ</div>`;
     };
     window.openPayModal = (id) => {
       const t = state.transactions.find(x => x.id === id); if (!t) return;
@@ -1555,14 +1820,15 @@
     window.saveIncome = async () => {
       const date = document.getElementById("inc-date").value, amount = Number(document.getElementById("inc-amount").value || 0), title = document.getElementById("inc-title").value.trim();
       if (!amount || !title) { toast("กรุณากรอกข้อมูลให้ครบ"); return; }
-      const payload = { date, amount, title, desc: document.getElementById("inc-desc").value.trim(), deleted: false, createdAt: Date.now() };
+      const docNo = generateNextDocNo("INC", date, state.incomes);
+      const payload = { docNo, date, amount, title, desc: document.getElementById("inc-desc").value.trim(), deleted: false, createdAt: Date.now() };
       await window._fb.addDoc(window._fb.collection(window._db, "incomes"), payload);
       document.getElementById("inc-amount").value = ""; document.getElementById("inc-title").value = ""; document.getElementById("inc-desc").value = "";
-      window.showSuccessPopup("บันทึกรายรับสำเร็จ", "พร้อมกรอกรายการถัดไปได้เลย");
+      window.showSuccessPopup("บันทึกรายรับสำเร็จ", `เลขที่ ${docNo}`);
     };
-    window.renderIncomes = () => { const list = state.incomes.filter(i => !i.deleted).sort((a, b) => b.date.localeCompare(a.date)); document.getElementById("income-list").innerHTML = list.length ? list.map(i => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${i.title}</div><div class="tx-meta">${i.date}${i.desc ? " • " + i.desc : ""}</div></div><div class="tx-right"><div class="tx-amt income">+${fmtMoney(i.amount)}</div></div></div>`).join("") : `<div class="empty-state">ยังไม่มีรายรับ</div>`; };
+    window.renderIncomes = () => { const list = state.incomes.filter(i => !i.deleted).sort((a, b) => b.date.localeCompare(a.date)); document.getElementById("income-list").innerHTML = list.length ? list.map(i => `<div class="tx-row"><div class="tx-left">${i.docNo ? `<div class="tx-docno">${i.docNo}</div>` : ""}<div class="tx-title">${i.title}</div><div class="tx-meta">${i.date}${i.desc ? " • " + i.desc : ""}</div></div><div class="tx-right"><div class="tx-amt income">+${fmtMoney(i.amount)}</div></div></div>`).join("") : `<div class="empty-state">ยังไม่มีรายรับ</div>`; };
 
-    // ============ CALENDAR (UPGRADED WITH COLOR DOTS & FULL DAY SUMMARY) ============
+    // ============ CALENDAR ============
     function formatThaiDateLabel(iso) {
       if (!iso) return "";
       const [y, m, d] = iso.split("-").map(Number);
@@ -1610,7 +1876,6 @@
       }
       document.getElementById("cal-grid").innerHTML = html;
 
-      // Full detail for selected day
       const sel = state.selectedDate;
       document.getElementById("cal-selected-label").textContent = formatThaiDateLabel(sel);
       const dayRems = state.reminders.filter(r => r.date === sel && r.workspace === state.workspace);
