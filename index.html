@@ -225,6 +225,7 @@
     }
     .btn svg { width: 13px; height: 13px; }
     .btn-primary { background: #111827; color: #fff; border-color: #111827; }
+    .btn-primary:disabled { opacity: 0.6; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
     .btn-block { width: 100%; }
@@ -367,23 +368,22 @@
     .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow-float); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
 
-    /* SUCCESS CHECKMARK OVERLAY */
+    /* SUCCESS CHECKMARK OVERLAY (Guaranteed visible) */
     .success-overlay {
-      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.38); z-index: 9998;
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.42); z-index: 99999;
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
-    .success-overlay.show { display: flex; animation: fadeIn 0.15s ease; }
+    .success-overlay.show { display: flex !important; animation: fadeIn 0.15s ease; }
     .success-card {
-      background: #ffffff; border-radius: 20px; padding: 26px 34px; text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18); animation: popIn 0.18s ease;
+      background: #ffffff; border-radius: 22px; padding: 28px 36px; text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); animation: popIn 0.18s ease;
     }
     .success-circle {
-      width: 60px; height: 60px; border-radius: 50%; background: #059669; color: #ffffff;
-      display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+      width: 64px; height: 64px; border-radius: 50%; background: #059669; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
     }
-    .success-circle svg { width: 32px; height: 32px; stroke-width: 2.6; }
-    .success-title { font-size: 15px; font-weight: 700; color: #111827; }
-    .success-sub { font-size: 12px; color: #6b7280; margin-top: 3px; }
+    .success-title { font-size: 16px; font-weight: 700; color: #111827; }
+    .success-sub { font-size: 12px; color: #6b7280; margin-top: 4px; }
 
     #toast { position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%) translateY(-16px); background: #111827; color: #fff; padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 500; z-index: 9999; opacity: 0; pointer-events: none; transition: all 0.2s; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -685,10 +685,14 @@
     </div>
   </div>
 
-  <!-- Success Checkmark Popup -->
-  <div class="success-overlay" id="success-overlay">
+  <!-- Success Checkmark Popup (Inline SVG so icon ALWAYS renders) -->
+  <div class="success-overlay" id="success-overlay" onclick="this.classList.remove('show');this.style.display='none'">
     <div class="success-card">
-      <div class="success-circle"><i data-lucide="check"></i></div>
+      <div class="success-circle">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
       <div class="success-title" id="success-title">บันทึกสำเร็จ</div>
       <div class="success-sub" id="success-sub">พร้อมกรอกรายการถัดไปได้เลย</div>
     </div>
@@ -722,8 +726,7 @@
     };
 
     onSnapshot(collection(db, "transactions"), s => {
-      const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
-      window.state.transactions = remote;
+      window.state.transactions = s.docs.map(d => ({ id: d.id, ...d.data() }));
       window.saveLocalCache();
       setSyncStatus(true, "Firebase Live");
       window.refreshAll();
@@ -882,7 +885,6 @@
       document.getElementById("success-sub").textContent = sub;
       el.style.display = "flex";
       el.classList.add("show");
-      if (window.lucide) lucide.createIcons();
       if (_successTimer) clearTimeout(_successTimer);
       _successTimer = setTimeout(() => {
         el.classList.remove("show");
@@ -920,7 +922,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       setTimeout(() => document.getElementById("splash-screen").classList.add("hide"), 1000);
       const today = toISODate(new Date());
       document.getElementById("add-date-company").value = today;
@@ -984,7 +986,7 @@
         btn.onclick = () => { onSelect(decodeURIComponent(btn.dataset.val)); closeSheet(); };
       });
       document.getElementById("picker-sheet").classList.add("show");
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     };
 
     window.openSubItemPicker = (btn, ws) => {
@@ -1017,7 +1019,7 @@
             closeSheet();
           };
         });
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       };
       renderSheet();
       document.getElementById("picker-sheet").classList.add("show");
@@ -1045,13 +1047,13 @@
         card.dataset.bank = val;
         btn.classList.remove("placeholder");
         btn.querySelector(".pt-val").innerHTML = renderBankLabelHtml(val, ws);
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       });
     };
     window.openPayFieldPicker = (type) => {
       const cfg = state.settings[state.workspace];
       if (type === "method") openSimplePicker("ช่องทางการจ่ายเงิน", cfg.methods.map(m => ({ label: m, value: m })), state.payMethodVal, v => { state.payMethodVal = v; const b = document.getElementById("pay-method-btn"); b.classList.remove("placeholder"); b.querySelector(".pt-val").textContent = v; });
-      else openSimplePicker("ธนาคารที่โอน", cfg.banks.map(b => ({ label: b.name, value: b.name, logo: b.logo || "", icon: b.logo ? "" : "landmark" })), state.payBankVal, v => { state.payBankVal = v; const b = document.getElementById("pay-bank-btn"); b.classList.remove("placeholder"); b.querySelector(".pt-val").innerHTML = renderBankLabelHtml(v); lucide.createIcons(); });
+      else openSimplePicker("ธนาคารที่โอน", cfg.banks.map(b => ({ label: b.name, value: b.name, logo: b.logo || "", icon: b.logo ? "" : "landmark" })), state.payBankVal, v => { state.payBankVal = v; const b = document.getElementById("pay-bank-btn"); b.classList.remove("placeholder"); b.querySelector(".pt-val").innerHTML = renderBankLabelHtml(v); if (window.lucide) lucide.createIcons(); });
     };
 
     // ============ PIN ============
@@ -1089,7 +1091,7 @@
       const list = TABS.filter(t => !(t.companyOnly && state.workspace !== "company"));
       document.getElementById("sidebar-nav").innerHTML = list.filter(t => !t.mobileOnly).map(t => `<button class="side-item ${state.activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')"><i data-lucide="${t.icon}"></i><span>${t[lang]}</span></button>`).join("");
       document.getElementById("bottom-nav").innerHTML = list.map(t => `<button class="bnav-item ${state.activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')"><i data-lucide="${t.icon}"></i><span>${t[lang]}</span></button>`).join("");
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
     window.toggleSidebar = () => { document.getElementById("sidebar").classList.toggle("collapsed"); document.getElementById("main-wrap").classList.toggle("expanded"); };
     window.switchTab = (id) => {
@@ -1151,7 +1153,7 @@
       });
       document.getElementById("header-period-label").innerHTML = `${labels[state.headerPeriod]} <i data-lucide="chevron-down" style="width:10px;height:10px"></i>`;
       document.getElementById("header-period-amt").textContent = fmtMoney(total);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
     window.refreshAll = () => { updateHeaderPeriod(); renderOverview(); renderPending(); renderHistory(); renderIncomes(); renderTrash(); checkMissingDays(); };
 
@@ -1188,10 +1190,11 @@
           <div class="form-group"><label class="form-label">ช่องทางการจ่ายเงิน</label><button type="button" class="picker-trigger placeholder" onclick="openMethodPicker(this,'${ws}')"><span class="pt-val">เลือกช่องทางการจ่าย</span><i data-lucide="chevron-down"></i></button></div>
           <div class="form-group"><label class="form-label">ธนาคารที่โอน</label><button type="button" class="picker-trigger placeholder" onclick="openBankPicker(this,'${ws}')"><span class="pt-val">เลือกธนาคารที่โอน</span><i data-lucide="chevron-down"></i></button></div>
         </div>`;
-      box.appendChild(div); lucide.createIcons();
+      box.appendChild(div);
+      if (window.lucide) lucide.createIcons();
     };
 
-    // ============ SAVE ENTRIES (FIXED: NO DUPLICATE PUSH, ALWAYS CLEAR + POPUP) ============
+    // ============ SAVE ENTRIES (ALWAYS CLEAR + POPUP) ============
     let _isSaving = false;
     window.saveEntries = async () => {
       if (_isSaving) return;
@@ -1239,10 +1242,8 @@
         for (const payload of itemsToSave) {
           await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
         }
-        // ล้างฟอร์มทันทีเพื่อให้กรอกรายการใหม่ต่อได้
         window.clearEntryForm(ws);
-        // ขึ้นป๊อปอัปติ๊กถูกบันทึกสำเร็จ
-        window.showSuccessPopup("บันทึกข้อมูลสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
+        window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
       } catch (e) {
         console.error("saveEntries error:", e);
         toast("บันทึกขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
@@ -1270,7 +1271,7 @@
       document.getElementById("edit-method-btn").querySelector(".pt-val").textContent = editTxState.method || "เลือกช่องทาง";
       document.getElementById("edit-bank-btn").querySelector(".pt-val").innerHTML = editTxState.bank ? renderBankLabelHtml(editTxState.bank, editTxState.ws) : "เลือกธนาคาร";
       document.getElementById("edit-modal").classList.add("show");
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     };
 
     window.openEditSubPicker = () => {
@@ -1286,7 +1287,7 @@
         const listEl = document.getElementById("sheet-list");
         listEl.innerHTML = filtered.map(i => `<button type="button" class="sheet-option ${i.name === editTxState.subItem ? "selected" : ""}"><div><div>${i.name}</div><div class="opt-sub">${i.category}</div></div>${i.name === editTxState.subItem ? `<i data-lucide="check" style="width:14px;height:14px"></i>` : ""}</button>`).join("");
         listEl.querySelectorAll(".sheet-option").forEach((ob, idx) => { ob.onclick = () => { const chosen = filtered[idx]; editTxState.subItem = chosen.name; editTxState.category = chosen.category; document.getElementById("edit-sub-btn").querySelector(".pt-val").textContent = chosen.name; document.getElementById("edit-cat").value = chosen.category; closeSheet(); }; });
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       };
       renderSheet(); document.getElementById("picker-sheet").classList.add("show");
     };
@@ -1299,7 +1300,7 @@
     };
     window.openEditBankPicker = () => {
       const opts = state.settings[editTxState.ws].banks.map(b => ({ label: b.name, value: b.name, logo: b.logo || "", icon: b.logo ? "" : "landmark" }));
-      openSimplePicker("ธนาคารที่โอน", opts, editTxState.bank, val => { editTxState.bank = val; document.getElementById("edit-bank-btn").querySelector(".pt-val").innerHTML = renderBankLabelHtml(val, editTxState.ws); lucide.createIcons(); });
+      openSimplePicker("ธนาคารที่โอน", opts, editTxState.bank, val => { editTxState.bank = val; document.getElementById("edit-bank-btn").querySelector(".pt-val").innerHTML = renderBankLabelHtml(val, editTxState.ws); if (window.lucide) lucide.createIcons(); });
     };
     window.saveEditTx = async () => {
       if (!editTxState.id) return;
@@ -1393,7 +1394,7 @@
       }).join("") || `<div class="empty-state">ยังไม่มีข้อมูลในเดือนนี้</div>`;
 
       document.getElementById("overview-tx-list").innerHTML = renderTxRows(monthTx);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     };
 
     function getBankLogo(name) { const b = state.settings[state.workspace].banks.find(x => x.name === name); return b?.logo ? `<img src="${b.logo}" alt="" />` : `<i data-lucide="landmark" style="width:11px;height:11px"></i>`; }
@@ -1402,7 +1403,7 @@
       const g = {}; list.forEach(t => { const d = t.actualDate || t.date; (g[d] = g[d] || []).push(t); });
       return Object.entries(g).map(([d, items]) => `<div class="tx-date-head"><span>${d}</span><span>${items.length} รายการ</span></div>${items.map(t => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${t.subItem}</div><div class="tx-meta">${t.category}${t.description ? " • " + t.description : ""}</div><div class="tx-bank">${getBankLogo(t.bank)} ${t.bank || t.method || "-"}</div></div><div class="tx-right"><div class="tx-amt">${fmtMoney(t.status === "pending" ? t.fullAmount : t.paidAmount)}</div><span class="badge ${t.status}">${t.status === "paid" ? "ชำระแล้ว" : t.status === "partial" ? "บางส่วน" : "รอชำระ"}</span><div class="tx-actions"><button class="btn btn-sm" onclick="openEditModal('${t.id}')">แก้ไข</button><button class="btn btn-sm btn-danger" onclick="softDeleteTx('${t.id}')">ลบ</button></div></div></div>`).join("")}`).join("");
     }
-    function openMonthDetail(ym) { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && (t.actualDate || t.date).startsWith(ym)); document.getElementById("month-modal-title").textContent = `รายละเอียดเดือน ${ym}`; document.getElementById("month-modal-body").innerHTML = renderTxRows(list); document.getElementById("month-modal").classList.add("show"); lucide.createIcons(); }
+    function openMonthDetail(ym) { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && (t.actualDate || t.date).startsWith(ym)); document.getElementById("month-modal-title").textContent = `รายละเอียดเดือน ${ym}`; document.getElementById("month-modal-body").innerHTML = renderTxRows(list); document.getElementById("month-modal").classList.add("show"); if (window.lucide) lucide.createIcons(); }
     window.closeModal = (id) => document.getElementById(id).classList.remove("show");
     window.softDeleteTx = async (id) => {
       await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: true });
@@ -1436,7 +1437,7 @@
       window.showSuccessPopup("บันทึกการชำระสำเร็จ", `ลงวันที่ ${payDate}`);
     };
     window.toggleHistorySort = () => { state.historySort = state.historySort === "desc" ? "asc" : "desc"; document.getElementById("history-sort-btn").textContent = state.historySort === "desc" ? "ใหม่สุด → เก่าสุด" : "เก่าสุด → ใหม่สุด"; renderHistory(); };
-    window.renderHistory = () => { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace).sort((a, b) => state.historySort === "desc" ? (b.createdAt || 0) - (a.createdAt || 0) : (a.createdAt || 0) - (b.createdAt || 0)); document.getElementById("history-list").innerHTML = renderTxRows(list); lucide.createIcons(); };
+    window.renderHistory = () => { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace).sort((a, b) => state.historySort === "desc" ? (b.createdAt || 0) - (a.createdAt || 0) : (a.createdAt || 0) - (b.createdAt || 0)); document.getElementById("history-list").innerHTML = renderTxRows(list); if (window.lucide) lucide.createIcons(); };
     window.saveIncome = async () => {
       const date = document.getElementById("inc-date").value, amount = Number(document.getElementById("inc-amount").value || 0), title = document.getElementById("inc-title").value.trim();
       if (!amount || !title) { toast("กรุณากรอกข้อมูลให้ครบ"); return; }
@@ -1487,7 +1488,7 @@
       document.getElementById("set-subitems-list").innerHTML = cfg.subItems.map((s, i) => `<div class="tx-row" style="padding:6px 0"><span><strong>${s.name}</strong> <span class="muted">(${s.category})</span></span><button class="btn btn-sm btn-danger" onclick="delSubItem(${i})">ลบ</button></div>`).join("");
       document.getElementById("set-methods-list").innerHTML = cfg.methods.map((m, i) => `<span class="badge" style="margin-right:5px">${m} <a href="#" onclick="delMethod(${i});return false" style="color:var(--danger);margin-left:3px">×</a></span>`).join("");
       document.getElementById("set-banks-list").innerHTML = cfg.banks.map((b, i) => `<div class="tx-row" style="padding:6px 0"><span style="display:flex;align-items:center;gap:6px">${b.logo ? `<img src="${b.logo}" style="width:18px;height:18px;border-radius:50%;object-fit:cover" />` : `<i data-lucide="landmark" style="width:15px;height:15px"></i>`} ${b.name}</span><button class="btn btn-sm btn-danger" onclick="delBank(${i})">ลบ</button></div>`).join("");
-      renderTrash(); lucide.createIcons();
+      renderTrash(); if (window.lucide) lucide.createIcons();
     };
     async function persistSettings() {
       try { localStorage.setItem("wip_settings_cache", JSON.stringify(state.settings)); } catch {}
