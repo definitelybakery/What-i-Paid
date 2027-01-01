@@ -37,7 +37,7 @@
       --sidebar-w: 228px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --header-h: 58px;
+      --header-h: 60px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -129,14 +129,22 @@
       cursor: pointer; flex-shrink: 0;
     }
     .icon-btn svg { width: 15px; height: 15px; }
-    .header-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; }
+    .header-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; }
     .header-titles { min-width: 0; }
-    .header-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+    .header-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+      color: #111827;
+    }
     .header-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .today-pill { text-align: right; cursor: pointer; padding: 3px 9px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
     .today-pill-label { font-size: 9.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
-    .today-pill-amt { font-size: 12.5px; font-weight: 600; line-height: 1.15; }
+    .today-pill-amt { font-size: 12.5px; font-weight: 600; line-height: 1.15; color: #111827; }
 
     /* MODE BAR */
     .mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px 2px; max-width: 1060px; margin: 0 auto; }
@@ -215,23 +223,29 @@
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* B&W BOTTOM SHEET PICKER */
+    /* B&W BOTTOM SHEET PICKER — FIXED HEIGHT */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.42); z-index: 300;
       display: none; align-items: flex-end; justify-content: center;
     }
     .sheet-backdrop.show { display: flex; }
     .sheet-box {
-      background: #ffffff; width: 100%; max-width: 520px; max-height: 76vh;
-      border-radius: 20px 20px 0 0; padding: 14px 16px calc(16px + var(--safe-bottom));
-      display: flex; flex-direction: column; overflow: hidden;
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      height: 72vh;
+      border-radius: 20px 20px 0 0;
+      padding: 14px 16px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       animation: slideUp 0.18s ease;
     }
     @keyframes slideUp { from { transform: translateY(24px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
     .sheet-head {
       display: flex; align-items: center; justify-content: space-between;
       padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
-      font-size: 14px; font-weight: 600; color: #111827;
+      font-size: 14px; font-weight: 600; color: #111827; flex-shrink: 0;
     }
     .sheet-cats {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
@@ -300,11 +314,52 @@
     .cal-day.selected .cal-dot { background: #fff; }
     .cal-dot.remind { background: var(--danger); }
 
-    .bottom-nav-wrap { display: none; position: fixed; left: 10px; right: 10px; bottom: calc(8px + var(--safe-bottom)); z-index: 50; justify-content: center; pointer-events: none; }
-    .bottom-nav { pointer-events: auto; background: #fff; border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-float); display: flex; align-items: center; gap: 2px; padding: 4px 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    /* FLOATING BOTTOM NAV — EXACTLY 5 VISIBLE TABS + HORIZONTAL SCROLL */
+    .bottom-nav-wrap {
+      display: none;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(8px + var(--safe-bottom));
+      z-index: 50;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .bottom-nav {
+      pointer-events: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 6px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
     .bottom-nav::-webkit-scrollbar { display: none; }
-    .bnav-item { border: none; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 58px; padding: 5px 6px; border-radius: 13px; cursor: pointer; flex-shrink: 0; font-family: inherit; }
-    .bnav-item svg { width: 17px; height: 17px; }
+    .bnav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex: 0 0 calc((100% - 8px) / 5);
+      scroll-snap-align: start;
+      padding: 6px 2px;
+      border-radius: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bnav-item svg { width: 18px; height: 18px; }
     .bnav-item span { font-size: 9.5px; font-weight: 500; white-space: nowrap; }
     .bnav-item.active { background: var(--accent-soft); color: var(--text); }
     .bnav-item.active span { font-weight: 600; }
@@ -318,9 +373,31 @@
     }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
+    /* SETTINGS — FORCE PURE BLACK TEXT & ICONS (PREVENT IOS BLUE) */
     .set-section { border: 1px solid var(--border); border-radius: 12px; background: #fff; margin-bottom: 8px; overflow: hidden; }
-    .set-head { width: 100%; padding: 12px 14px; background: #fff; border: none; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
-    .set-head span { display: flex; align-items: center; gap: 7px; }
+    .set-head {
+      width: 100%;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      color: #111827 !important;
+      -webkit-text-fill-color: #111827 !important;
+    }
+    .set-head span,
+    .set-head svg {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #111827 !important;
+      stroke: #111827 !important;
+    }
     .set-head svg { width: 15px; height: 15px; }
     .set-body { padding: 0 14px 14px; border-top: 1px solid var(--border); display: none; }
     .set-section.open .set-body { display: block; padding-top: 12px; }
@@ -435,7 +512,7 @@
           <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="list"></i> รายละเอียดรายการประจำเดือน</div></div><div id="overview-tx-list"></div></div>
         </section>
 
-        <!-- ADD ENTRY (All blank by default + B&W Categorized Picker) -->
+        <!-- ADD ENTRY -->
         <section id="tab-add" class="tab-pane">
           <div id="missing-days-banner" class="alert-banner" style="display:none">
             <div id="missing-days-text"></div>
@@ -570,7 +647,7 @@
 
   <div class="bottom-nav-wrap"><nav class="bottom-nav" id="bottom-nav"></nav></div>
 
-  <!-- B&W CUSTOM BOTTOM SHEET PICKER -->
+  <!-- B&W CUSTOM BOTTOM SHEET PICKER (Fixed Height) -->
   <div class="sheet-backdrop" id="picker-sheet" onclick="if(event.target===this)closeSheet()">
     <div class="sheet-box">
       <div class="sheet-head"><span id="sheet-title">เลือก</span><button class="alert-close" onclick="closeSheet()"><i data-lucide="x"></i></button></div>
