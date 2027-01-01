@@ -301,15 +301,78 @@
     .entry-item-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafbfc; }
     .entry-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
 
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
-    .cal-dow { font-size: 10.5px; font-weight: 500; color: var(--text-muted); padding: 4px 0; }
-    .cal-day { aspect-ratio: 1; border-radius: 9px; border: 1px solid transparent; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-family: inherit; }
-    .cal-day.today { border-color: #111827; font-weight: 600; }
-    .cal-day.selected { background: #111827; color: #fff; }
-    .cal-dots { display: flex; gap: 2px; margin-top: 1px; }
-    .cal-dot { width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--text-muted); }
-    .cal-day.selected .cal-dot { background: #fff; }
-    .cal-dot.remind { background: var(--danger); }
+    /* ============ CALENDAR (UPGRADED DESIGN) ============ */
+    .cal-month-heading {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 6px 0; }
+    .cal-day {
+      aspect-ratio: 1; border-radius: 11px; border: 1px solid transparent; background: transparent;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; font-family: inherit; color: #111827; gap: 3px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .cal-day:active { background: var(--accent-soft); }
+    .cal-day.today { border-color: #111827; border-width: 1.5px; font-weight: 700; }
+    .cal-day.selected { background: #111827; color: #fff; font-weight: 700; }
+    .cal-dots { display: flex; gap: 3px; align-items: center; justify-content: center; min-height: 6px; }
+    .cal-dot { width: 5.5px; height: 5.5px; border-radius: 50%; }
+    .cal-dot.important { background: #dc2626; } /* แดง: โน้ตสำคัญ / กำหนดการสำคัญ */
+    .cal-dot.expense { background: #f59e0b; }   /* เหลือง/ส้ม: มีค่าใช้จ่าย */
+    .cal-dot.note { background: #059669; }      /* เขียว: โน้ตทั่วไป */
+    .cal-day.selected .cal-dot.important { background: #fca5a5; }
+    .cal-day.selected .cal-dot.expense { background: #fcd34d; }
+    .cal-day.selected .cal-dot.note { background: #6ee7b7; }
+
+    .cal-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+    }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    .cal-detail-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .cal-detail-date { font-size: 15px; font-weight: 700; color: #111827; }
+    .cal-section-box {
+      background: #f9fafb; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .cal-section-box:last-child { margin-bottom: 0; }
+    .cal-section-title {
+      font-size: 12.5px; font-weight: 700; color: #111827;
+      display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+    }
+    .cal-section-title svg { width: 14px; height: 14px; }
+    .cal-note-type-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .note-type-btn {
+      flex: 1; border: 1px solid var(--border-strong); background: #fff; color: var(--text-muted);
+      border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      font-family: inherit;
+    }
+    .note-type-btn.active-important {
+      background: var(--danger-soft); color: var(--danger); border-color: #fca5a5;
+    }
+    .note-type-btn.active-normal {
+      background: var(--success-soft); color: var(--success); border-color: #86efac;
+    }
+    .cal-item-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; margin-bottom: 6px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .cal-item-card.important { border-left: 3px solid #dc2626; }
+    .cal-item-card.normal { border-left: 3px solid #059669; }
+    .cal-item-card.expense { border-left: 3px solid #f59e0b; }
+    .cal-item-title { font-size: 12.5px; font-weight: 700; color: #111827; }
+    .cal-item-sub { font-size: 11px; color: var(--text-muted); }
 
     /* FLOATING BOTTOM NAV */
     .bottom-nav-wrap {
@@ -539,21 +602,61 @@
           <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="history"></i> ประวัติย้อนหลัง (Real-time)</div><button class="btn btn-sm" onclick="toggleHistorySort()" id="history-sort-btn">ใหม่สุด → เก่าสุด</button></div><div id="history-list"></div></div>
         </section>
 
-        <!-- CALENDAR -->
+        <!-- CALENDAR (UPGRADED) -->
         <section id="tab-calendar" class="tab-pane">
           <div class="card">
-            <div class="card-header"><button class="icon-btn" onclick="changeCalMonth(-1)"><i data-lucide="chevron-left"></i></button><div class="card-title" id="cal-month-title">มกราคม 2027</div><button class="icon-btn" onclick="changeCalMonth(1)"><i data-lucide="chevron-right"></i></button></div>
-            <div class="cal-grid" id="cal-grid"></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><div class="card-title"><i data-lucide="bell"></i> แจ้งเตือน & โน้ตวันที่ <span id="cal-selected-label"></span></div></div>
-            <div class="form-group">
-              <div class="grid-2"><input type="text" id="rem-title" class="form-control" placeholder="เช่น ค่ากล่องพัสดุ" /><input type="text" inputmode="decimal" oninput="onlyNumber(this)" id="rem-amount" class="form-control" placeholder="จำนวนเงิน (บาท)" /></div>
-              <button class="btn btn-primary btn-sm" style="margin-top:6px" onclick="addReminder()"><i data-lucide="plus"></i> เพิ่มแจ้งเตือน</button>
+            <div class="card-header" style="margin-bottom:12px">
+              <button class="icon-btn" onclick="changeCalMonth(-1)"><i data-lucide="chevron-left"></i></button>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="cal-month-heading" id="cal-month-title">มกราคม 2027</div>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:10.5px;font-weight:600" onclick="jumpCalToday()">วันนี้</button>
+              </div>
+              <button class="icon-btn" onclick="changeCalMonth(1)"><i data-lucide="chevron-right"></i></button>
             </div>
-            <div id="cal-rem-list" style="margin-bottom:10px"></div>
-            <textarea id="cal-note-text" rows="2" placeholder="โน้ตประจำวัน..."></textarea>
-            <button class="btn btn-sm" style="margin-top:6px" onclick="saveCalNote()"><i data-lucide="save"></i> บันทึกโน้ต</button>
+            <div class="cal-grid" id="cal-grid"></div>
+            <div class="cal-legend">
+              <span><span class="cal-dot important"></span> โน้ตสำคัญ / กำหนดการ</span>
+              <span><span class="cal-dot expense"></span> มีค่าใช้จ่าย</span>
+              <span><span class="cal-dot note"></span> โน้ตทั่วไป</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cal-detail-header">
+              <div>
+                <div class="muted" style="font-weight:600">รายละเอียดวันที่เลือก</div>
+                <div class="cal-detail-date" id="cal-selected-label"></div>
+              </div>
+              <span class="badge" id="cal-day-exp-badge" style="font-weight:700">ค่าใช้จ่าย ฿0</span>
+            </div>
+
+            <!-- 1. รายการที่บันทึกไว้ในวันนี้ (แจ้งเตือน / โน้ต / ค่าใช้จ่ายจริง) -->
+            <div id="cal-day-summary-list" style="margin-bottom:12px"></div>
+
+            <!-- 2. เพิ่มกำหนดการ / แจ้งเตือน -->
+            <div class="cal-section-box">
+              <div class="cal-section-title"><i data-lucide="bell"></i> เพิ่มกำหนดการ / แจ้งเตือน</div>
+              <div class="cal-note-type-row">
+                <button type="button" class="note-type-btn active-important" id="rem-type-important" onclick="setRemType('important')">
+                  <span class="cal-dot important"></span> สำคัญ / กำหนดการ
+                </button>
+                <button type="button" class="note-type-btn" id="rem-type-normal" onclick="setRemType('normal')">
+                  <span class="cal-dot note"></span> โน้ตทั่วไป
+                </button>
+              </div>
+              <div class="grid-2" style="margin-bottom:8px">
+                <input type="text" id="rem-title" class="form-control" placeholder="เช่น เปิดร้านวันแรก, จ่ายค่ากล่อง" />
+                <input type="text" inputmode="decimal" oninput="onlyNumber(this)" id="rem-amount" class="form-control" placeholder="จำนวนเงิน (ถ้ามี)" />
+              </div>
+              <button type="button" class="btn btn-primary btn-block" onclick="addReminder()"><i data-lucide="plus"></i> บันทึกกำหนดการ / แจ้งเตือน</button>
+            </div>
+
+            <!-- 3. โน้ตเพิ่มเติมประจำวัน -->
+            <div class="cal-section-box">
+              <div class="cal-section-title"><i data-lucide="sticky-note"></i> โน้ตเพิ่มเติมประจำวัน</div>
+              <textarea id="cal-note-text" rows="3" placeholder="จดรายละเอียดเพิ่มเติมสำหรับวันนี้..."></textarea>
+              <button type="button" class="btn btn-sm btn-primary" style="margin-top:8px" onclick="saveCalNote()"><i data-lucide="save"></i> บันทึกโน้ต</button>
+            </div>
           </div>
         </section>
 
@@ -684,7 +787,7 @@
     </div>
   </div>
 
-  <!-- Success Checkmark Popup (Inline SVG) -->
+  <!-- Success Checkmark Popup -->
   <div class="success-overlay" id="success-overlay" onclick="this.classList.remove('show');this.style.display='none'">
     <div class="success-card">
       <div class="success-circle">
@@ -699,7 +802,7 @@
 
   <div id="toast"></div>
 
-  <!-- FIREBASE WITH OFFLINE INDEXEDDB PERSISTENCE -->
+  <!-- FIREBASE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, enableIndexedDbPersistence, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -728,7 +831,6 @@
 
     onSnapshot(collection(db, "transactions"), s => {
       const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
-      // Keep any pending local temp records that haven't finished syncing yet
       const pendingLocal = (window.state.transactions || []).filter(t => String(t.id).startsWith("temp_"));
       const merged = [...remote];
       pendingLocal.forEach(pt => {
@@ -825,6 +927,7 @@
       workspace: "company", activeTab: "overview", headerPeriod: "today",
       overviewYear: String(new Date().getFullYear()),
       historySort: "desc", calDate: new Date(), selectedDate: toISODate(new Date()),
+      remType: "important",
       pinMode: "app", pinBuffer: "", pendingPayId: null, payMethodVal: "", payBankVal: "", scanBase64: null,
       transactions: [], incomes: [], reminders: [], notes: {},
       settings: {
@@ -1164,7 +1267,7 @@
       document.getElementById("header-period-amt").textContent = fmtMoney(total);
       if (window.lucide) lucide.createIcons();
     }
-    window.refreshAll = () => { updateHeaderPeriod(); renderOverview(); renderPending(); renderHistory(); renderIncomes(); renderTrash(); checkMissingDays(); };
+    window.refreshAll = () => { updateHeaderPeriod(); renderOverview(); renderPending(); renderHistory(); renderIncomes(); renderTrash(); checkMissingDays(); if (state.activeTab === "calendar") renderCalendar(); };
 
     function checkMissingDays() {
       const txs = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace);
@@ -1203,7 +1306,7 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // ============ SAVE ENTRIES (LOCAL CACHE FIRST + WAIT FOR FIREBASE + POPUP) ============
+    // ============ SAVE ENTRIES ============
     window.saveEntries = async () => {
       const ws = state.workspace;
       const dateInput = document.getElementById(`add-date-${ws}`);
@@ -1241,7 +1344,6 @@
         return;
       }
 
-      // 1. บันทึกลงเครื่องทันที (ปัดแอปทิ้งก็ไม่หาย)
       const tempIds = itemsToSave.map((item, idx) => {
         const id = "temp_" + Date.now() + "_" + idx;
         state.transactions.push({ id, ...item });
@@ -1249,11 +1351,8 @@
       });
       window.saveLocalCache();
       window.refreshAll();
-
-      // 2. ล้างฟอร์มเตรียมกรอกรายการใหม่
       window.clearEntryForm(ws);
 
-      // 3. ส่งขึ้น Firebase เพื่อให้ซิงค์ข้ามเครื่อง (คอม <-> โทรศัพท์)
       try {
         for (let i = 0; i < itemsToSave.length; i++) {
           const ref = await window._fb.addDoc(window._fb.collection(window._db, "transactions"), itemsToSave[i]);
@@ -1425,7 +1524,7 @@
       toast("ย้ายลงถังขยะแล้ว");
     };
 
-    // ============ PENDING / HISTORY / INCOME / CALENDAR / SCAN / SETTINGS ============
+    // ============ PENDING / HISTORY / INCOME ============
     window.renderPending = () => {
       const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && t.remainingAmount > 0);
       document.getElementById("pending-total-badge").textContent = `ค้างรวม ${fmtMoney(list.reduce((s, t) => s + Number(t.remainingAmount || 0), 0))}`;
@@ -1462,25 +1561,138 @@
       window.showSuccessPopup("บันทึกรายรับสำเร็จ", "พร้อมกรอกรายการถัดไปได้เลย");
     };
     window.renderIncomes = () => { const list = state.incomes.filter(i => !i.deleted).sort((a, b) => b.date.localeCompare(a.date)); document.getElementById("income-list").innerHTML = list.length ? list.map(i => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${i.title}</div><div class="tx-meta">${i.date}${i.desc ? " • " + i.desc : ""}</div></div><div class="tx-right"><div class="tx-amt income">+${fmtMoney(i.amount)}</div></div></div>`).join("") : `<div class="empty-state">ยังไม่มีรายรับ</div>`; };
+
+    // ============ CALENDAR (UPGRADED WITH COLOR DOTS & FULL DAY SUMMARY) ============
+    function formatThaiDateLabel(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      const thM = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      return `${d} ${thM[m - 1]} ${y}`;
+    }
+    window.setRemType = (type) => {
+      state.remType = type;
+      const bImp = document.getElementById("rem-type-important");
+      const bNor = document.getElementById("rem-type-normal");
+      if (bImp) bImp.classList.toggle("active-important", type === "important");
+      if (bNor) bNor.classList.toggle("active-normal", type === "normal");
+    };
+    window.jumpCalToday = () => {
+      const now = new Date();
+      state.calDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      state.selectedDate = toISODate(now);
+      renderCalendar();
+    };
     window.changeCalMonth = (d) => { state.calDate.setMonth(state.calDate.getMonth() + d); renderCalendar(); };
     window.renderCalendar = () => {
-      const y = state.calDate.getFullYear(), m = state.calDate.getMonth(), thM = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      const y = state.calDate.getFullYear(), m = state.calDate.getMonth();
+      const thM = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
       document.getElementById("cal-month-title").textContent = `${thM[m]} ${y}`;
       const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), today = toISODate(new Date());
+
       let html = ["อา","จ","อ","พ","พฤ","ศ","ส"].map(d => `<div class="cal-dow">${d}</div>`).join("");
       for (let i = 0; i < first; i++) html += `<div></div>`;
       for (let d = 1; d <= days; d++) {
         const ds = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        html += `<button class="cal-day ${ds === today ? "today" : ""} ${ds === state.selectedDate ? "selected" : ""}" onclick="selectCalDay('${ds}')">${d}<div class="cal-dots">${state.reminders.some(r => r.date === ds && r.workspace === state.workspace) ? `<span class="cal-dot remind"></span>` : ""}${state.notes[`${state.workspace}_${ds}`] ? `<span class="cal-dot"></span>` : ""}</div></button>`;
+        const dayRems = state.reminders.filter(r => r.date === ds && r.workspace === state.workspace);
+        const hasImportant = dayRems.some(r => (r.type || "important") === "important");
+        const hasNormalRem = dayRems.some(r => r.type === "normal");
+        const hasNote = !!(state.notes[`${state.workspace}_${ds}`] || "").trim();
+        const hasExpense = state.transactions.some(t => !t.deleted && t.workspace === state.workspace && (t.actualDate || t.date) === ds);
+        html += `
+          <button type="button" class="cal-day ${ds === today ? "today" : ""} ${ds === state.selectedDate ? "selected" : ""}" onclick="selectCalDay('${ds}')">
+            <span>${d}</span>
+            <div class="cal-dots">
+              ${hasImportant ? `<span class="cal-dot important"></span>` : ""}
+              ${hasExpense ? `<span class="cal-dot expense"></span>` : ""}
+              ${(hasNormalRem || hasNote) ? `<span class="cal-dot note"></span>` : ""}
+            </div>
+          </button>`;
       }
       document.getElementById("cal-grid").innerHTML = html;
-      document.getElementById("cal-selected-label").textContent = state.selectedDate;
-      document.getElementById("cal-rem-list").innerHTML = state.reminders.filter(r => r.date === state.selectedDate && r.workspace === state.workspace).map(r => `<div class="tx-row" style="padding:6px 0"><span>${r.title}</span><strong>${fmtMoney(r.amount)}</strong></div>`).join("");
-      document.getElementById("cal-note-text").value = state.notes[`${state.workspace}_${state.selectedDate}`] || "";
+
+      // Full detail for selected day
+      const sel = state.selectedDate;
+      document.getElementById("cal-selected-label").textContent = formatThaiDateLabel(sel);
+      const dayRems = state.reminders.filter(r => r.date === sel && r.workspace === state.workspace);
+      const dayTxs = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && (t.actualDate || t.date) === sel);
+      const dayNote = (state.notes[`${state.workspace}_${sel}`] || "").trim();
+      const dayExpSum = dayTxs.filter(t => t.status !== "pending").reduce((s, t) => s + Number(t.paidAmount || 0), 0);
+
+      document.getElementById("cal-day-exp-badge").textContent = `ค่าใช้จ่าย ${fmtMoney(dayExpSum)}`;
+
+      let summaryHtml = "";
+      if (dayRems.length) {
+        summaryHtml += dayRems.map(r => {
+          const isImp = (r.type || "important") === "important";
+          return `
+            <div class="cal-item-card ${isImp ? "important" : "normal"}">
+              <div>
+                <div class="cal-item-title">${r.title}</div>
+                <div class="cal-item-sub">${isImp ? "กำหนดการสำคัญ" : "โน้ตทั่วไป"}${Number(r.amount) > 0 ? " • " + fmtMoney(r.amount) : ""}</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteReminder('${r.id}')">ลบ</button>
+            </div>`;
+        }).join("");
+      }
+      if (dayNote) {
+        summaryHtml += `
+          <div class="cal-item-card normal">
+            <div>
+              <div class="cal-item-title">โน้ตประจำวัน</div>
+              <div class="cal-item-sub" style="white-space:pre-wrap;color:#374151;margin-top:2px">${dayNote}</div>
+            </div>
+          </div>`;
+      }
+      if (dayTxs.length) {
+        summaryHtml += dayTxs.map(t => `
+          <div class="cal-item-card expense">
+            <div>
+              <div class="cal-item-title">${t.subItem}</div>
+              <div class="cal-item-sub">${t.category}${t.description ? " • " + t.description : ""}</div>
+            </div>
+            <strong style="font-size:12.5px;color:#111827">${fmtMoney(t.status === "pending" ? t.fullAmount : t.paidAmount)}</strong>
+          </div>`).join("");
+      }
+      if (!summaryHtml) {
+        summaryHtml = `<div class="empty-state" style="padding:14px 8px">ยังไม่มีกำหนดการ โน้ต หรือค่าใช้จ่ายในวันนี้</div>`;
+      }
+      document.getElementById("cal-day-summary-list").innerHTML = summaryHtml;
+      document.getElementById("cal-note-text").value = state.notes[`${state.workspace}_${sel}`] || "";
+      if (window.lucide) lucide.createIcons();
     };
     window.selectCalDay = (ds) => { state.selectedDate = ds; renderCalendar(); };
-    window.addReminder = async () => { const title = document.getElementById("rem-title").value.trim(), amount = Number(document.getElementById("rem-amount").value || 0); if (!title) return; await window._fb.addDoc(window._fb.collection(window._db, "reminders"), { workspace: state.workspace, date: state.selectedDate, title, amount }); document.getElementById("rem-title").value = ""; document.getElementById("rem-amount").value = ""; toast("เพิ่มแจ้งเตือนแล้ว"); };
-    window.saveCalNote = async () => { await window._fb.setDoc(window._fb.doc(window._db, "notes", `${state.workspace}_${state.selectedDate}`), { text: document.getElementById("cal-note-text").value }); toast("บันทึกโน้ตแล้ว"); };
+    window.addReminder = async () => {
+      const title = document.getElementById("rem-title").value.trim();
+      const amount = Number(document.getElementById("rem-amount").value || 0);
+      if (!title) { toast("กรุณากรอกชื่อกำหนดการ/แจ้งเตือน"); return; }
+      try {
+        await window._fb.addDoc(window._fb.collection(window._db, "reminders"), {
+          workspace: state.workspace,
+          date: state.selectedDate,
+          title,
+          amount,
+          type: state.remType || "important",
+          createdAt: Date.now()
+        });
+        document.getElementById("rem-title").value = "";
+        document.getElementById("rem-amount").value = "";
+        window.showSuccessPopup("บันทึกกำหนดการสำเร็จ", formatThaiDateLabel(state.selectedDate));
+      } catch (e) { toast("บันทึกไม่สำเร็จ: " + (e.message || "")); }
+    };
+    window.deleteReminder = async (id) => {
+      try {
+        await window._fb.deleteDoc(window._fb.doc(window._db, "reminders", id));
+        toast("ลบกำหนดการแล้ว");
+      } catch (e) { toast("ลบไม่สำเร็จ"); }
+    };
+    window.saveCalNote = async () => {
+      try {
+        await window._fb.setDoc(window._fb.doc(window._db, "notes", `${state.workspace}_${state.selectedDate}`), { text: document.getElementById("cal-note-text").value });
+        window.showSuccessPopup("บันทึกโน้ตสำเร็จ", formatThaiDateLabel(state.selectedDate));
+      } catch (e) { toast("บันทึกโน้ตไม่สำเร็จ"); }
+    };
+
+    // ============ SCAN / SETTINGS ============
     window.handleScanFile = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { state.scanBase64 = r.result.split(",")[1]; document.getElementById("scan-preview-img").src = r.result; document.getElementById("scan-preview-wrap").style.display = "block"; document.getElementById("scan-send-btn").style.display = "inline-flex"; }; r.readAsDataURL(f); };
     window.runReceiptAI = async () => {
       const key = state.settings.geminiKey; if (!key) { toast("กรุณาใส่ Gemini API Key ในการตั้งค่าก่อน"); return; }
@@ -1491,7 +1703,6 @@
       } catch (err) { document.getElementById("scan-status").textContent = "Error: " + err.message; }
     };
 
-    // ============ SETTINGS ============
     window.renderSettings = () => {
       const cfg = state.settings[state.workspace];
       document.getElementById("set-title").value = cfg.title || "";
