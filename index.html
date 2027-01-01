@@ -248,6 +248,7 @@
       animation: popIn 0.16s ease;
     }
     @keyframes popIn { from { transform: scale(0.95); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .sheet-head {
       display: flex; align-items: center; justify-content: space-between;
       padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
@@ -370,6 +371,48 @@
     .modal-backdrop.show { display: flex; }
     .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow-float); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
+
+    /* SUCCESS CHECKMARK OVERLAY */
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.35);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .success-overlay.show {
+      display: flex;
+      animation: fadeIn 0.15s ease;
+    }
+    .success-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 26px 34px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      animation: popIn 0.18s ease;
+    }
+    .success-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #059669;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+    .success-circle svg {
+      width: 30px;
+      height: 30px;
+      stroke-width: 2.5;
+    }
+    .success-title { font-size: 15px; font-weight: 700; color: #111827; }
+    .success-sub { font-size: 12px; color: #6b7280; margin-top: 3px; }
 
     #toast { position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%) translateY(-16px); background: #111827; color: #fff; padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 500; z-index: 9999; opacity: 0; pointer-events: none; transition: all 0.2s; }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -638,11 +681,83 @@
     </div>
   </div>
 
+  <!-- Edit Transaction Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>แก้ไขรายการ</span>
+        <button class="alert-close" onclick="closeModal('edit-modal')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">วันที่บันทึก</label>
+        <input type="date" id="edit-date" class="form-control" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">รายการย่อย / ตัวเลือกด่วน</label>
+          <button type="button" class="picker-trigger" id="edit-sub-btn" onclick="openEditSubPicker()">
+            <span>เลือกรายการย่อย</span><i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">หมวดหมู่ (อัตโนมัติ)</label>
+          <input type="text" id="edit-cat" class="form-control" readonly />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">คำอธิบายรายละเอียด</label>
+        <input type="text" id="edit-desc" class="form-control" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">จำนวนเงินเต็ม (บาท)</label>
+          <input type="number" id="edit-full" class="form-control" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">สถานะการชำระ</label>
+          <button type="button" class="picker-trigger" id="edit-status-btn" onclick="openEditStatusPicker()">
+            <span>เลือกสถานะ</span><i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group" id="edit-partial-wrap" style="display:none">
+        <label class="form-label">ยอดที่ชำระไปก่อน (บาท)</label>
+        <input type="number" id="edit-paid" class="form-control" step="0.01" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">ช่องทางการจ่ายเงิน</label>
+          <button type="button" class="picker-trigger" id="edit-method-btn" onclick="openEditMethodPicker()">
+            <span>เลือกช่องทาง</span><i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ธนาคารที่โอน</label>
+          <button type="button" class="picker-trigger" id="edit-bank-btn" onclick="openEditBankPicker()">
+            <span>เลือกธนาคาร</span><i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="saveEditTx()">
+        <i data-lucide="check"></i> บันทึกการแก้ไข
+      </button>
+    </div>
+  </div>
+
   <!-- Month Detail Modal -->
   <div class="modal-backdrop" id="month-modal">
     <div class="modal-box">
       <div class="modal-head"><span id="month-modal-title">รายละเอียดเดือน</span><button class="alert-close" onclick="closeModal('month-modal')"><i data-lucide="x"></i></button></div>
       <div id="month-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Success Checkmark Popup -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-card">
+      <div class="success-circle"><i data-lucide="check"></i></div>
+      <div class="success-title" id="success-title">บันทึกสำเร็จ</div>
+      <div class="success-sub" id="success-sub">พร้อมกรอกรายการถัดไปได้เลย</div>
     </div>
   </div>
 
@@ -698,7 +813,6 @@
       window.renderCalendar();
     });
 
-    // Realtime settings + logo sync across devices (iPhone <-> MacBook)
     onSnapshot(doc(db, "settings", "global"), s => {
       if (s.exists()) {
         const d = s.data();
@@ -799,6 +913,15 @@
     function fmtMoney(n) { return "฿" + Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
     function toast(msg) { const e = document.getElementById("toast"); e.textContent = msg; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2200); }
     window.getYearOptions = () => { const cy = new Date().getFullYear(), a = []; for (let y = cy + 1; y >= cy - 4; y--) a.push({ label: String(y), value: String(y) }); return a; };
+
+    window.showSuccessPopup = (title = "บันทึกสำเร็จ", sub = "พร้อมกรอกรายการถัดไปได้เลย") => {
+      const el = document.getElementById("success-overlay");
+      document.getElementById("success-title").textContent = title;
+      document.getElementById("success-sub").textContent = sub;
+      el.classList.add("show");
+      lucide.createIcons();
+      setTimeout(() => el.classList.remove("show"), 1200);
+    };
 
     function compressImage(file, maxSize = 200, quality = 0.78) {
       return new Promise((resolve) => {
@@ -1085,24 +1208,166 @@
     };
 
     window.saveEntries = async () => {
-      const ws = state.workspace, date = document.getElementById(`add-date-${ws}`).value || toISODate(new Date());
+      const ws = state.workspace;
+      const date = document.getElementById(`add-date-${ws}`).value || toISODate(new Date());
       const cards = document.querySelectorAll(`#entry-items-${ws} .entry-item-card`);
       let saved = 0;
+
       for (const c of cards) {
-        const subItem = c.dataset.subItem || "", category = c.dataset.category || "";
-        const fullAmount = Number(c.querySelector(".e-full").value || 0), status = c.dataset.status || "";
+        const subItem = c.dataset.subItem || "";
+        const category = c.dataset.category || "";
+        const fullAmount = Number(c.querySelector(".e-full").value || 0);
+        const status = c.dataset.status || "";
         if (!subItem || fullAmount <= 0 || !status) continue;
         const paidAmount = status === "paid" ? fullAmount : status === "partial" ? Number(c.querySelector(".e-paid").value || 0) : 0;
         await window._fb.addDoc(window._fb.collection(window._db, "transactions"), {
-          workspace: ws, date, actualDate: date, subItem, category,
-          description: c.querySelector(".e-desc").value.trim(), fullAmount, paidAmount,
-          remainingAmount: Math.max(0, fullAmount - paidAmount), status,
-          method: c.dataset.method || "", bank: c.dataset.bank || "", deleted: false, createdAt: Date.now()
+          workspace: ws,
+          date,
+          actualDate: date,
+          subItem,
+          category,
+          description: c.querySelector(".e-desc").value.trim(),
+          fullAmount,
+          paidAmount,
+          remainingAmount: Math.max(0, fullAmount - paidAmount),
+          status,
+          method: c.dataset.method || "",
+          bank: c.dataset.bank || "",
+          deleted: false,
+          createdAt: Date.now()
         });
         saved++;
       }
-      if (saved > 0) { toast(`บันทึกแล้ว ${saved} รายการ`); document.getElementById(`entry-items-${ws}`).innerHTML = ""; addEntryBlock(ws); switchTab("overview"); }
-      else toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
+
+      if (saved > 0) {
+        document.getElementById(`entry-items-${ws}`).innerHTML = "";
+        addEntryBlock(ws);
+        window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${saved} รายการ • พร้อมกรอกรายการใหม่`);
+      } else {
+        toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
+      }
+    };
+
+    // ============ EDIT TRANSACTION ============
+    let editTxState = { id: null, ws: "company", subItem: "", category: "", status: "paid", method: "", bank: "" };
+
+    window.openEditModal = (id) => {
+      const t = state.transactions.find(x => x.id === id);
+      if (!t) return;
+      const statusLabels = { paid: "ชำระเรียบร้อย", pending: "รอการชำระ", partial: "ชำระไปบางส่วน" };
+      editTxState = {
+        id: t.id,
+        ws: t.workspace,
+        subItem: t.subItem || "",
+        category: t.category || "",
+        status: t.status || "paid",
+        method: t.method || "",
+        bank: t.bank || ""
+      };
+      document.getElementById("edit-date").value = t.actualDate || t.date;
+      document.getElementById("edit-sub-btn").querySelector("span").textContent = editTxState.subItem || "เลือกรายการย่อย";
+      document.getElementById("edit-cat").value = editTxState.category;
+      document.getElementById("edit-desc").value = t.description || "";
+      document.getElementById("edit-full").value = t.fullAmount || 0;
+      document.getElementById("edit-paid").value = t.paidAmount || 0;
+      document.getElementById("edit-status-btn").querySelector("span").textContent = statusLabels[editTxState.status] || "เลือกสถานะ";
+      document.getElementById("edit-partial-wrap").style.display = editTxState.status === "partial" ? "block" : "none";
+      document.getElementById("edit-method-btn").querySelector("span").textContent = editTxState.method || "เลือกช่องทาง";
+      document.getElementById("edit-bank-btn").querySelector("span").textContent = editTxState.bank || "เลือกธนาคาร";
+      document.getElementById("edit-modal").classList.add("show");
+      lucide.createIcons();
+    };
+
+    window.openEditSubPicker = () => {
+      const items = state.settings[editTxState.ws].subItems || [];
+      const cats = ["ทั้งหมด", ...Array.from(new Set(items.map(i => i.category)))];
+      let activeCat = "ทั้งหมด";
+      document.getElementById("sheet-title").textContent = "เลือกรายการย่อย";
+      const catsEl = document.getElementById("sheet-cats");
+      catsEl.style.display = "flex";
+      const renderSheet = () => {
+        catsEl.innerHTML = cats.map(c => `<button type="button" class="sheet-cat-chip ${c === activeCat ? "active" : ""}" data-cat="${encodeURIComponent(c)}">${c}</button>`).join("");
+        catsEl.querySelectorAll(".sheet-cat-chip").forEach(cb => {
+          cb.onclick = () => { activeCat = decodeURIComponent(cb.dataset.cat); renderSheet(); };
+        });
+        const filtered = activeCat === "ทั้งหมด" ? items : items.filter(i => i.category === activeCat);
+        const listEl = document.getElementById("sheet-list");
+        listEl.innerHTML = filtered.map(i => `
+          <button type="button" class="sheet-option ${i.name === editTxState.subItem ? "selected" : ""}">
+            <div><div>${i.name}</div><div class="opt-sub">${i.category}</div></div>
+            ${i.name === editTxState.subItem ? `<i data-lucide="check" style="width:14px;height:14px"></i>` : ""}
+          </button>`).join("");
+        listEl.querySelectorAll(".sheet-option").forEach((ob, idx) => {
+          ob.onclick = () => {
+            const chosen = filtered[idx];
+            editTxState.subItem = chosen.name;
+            editTxState.category = chosen.category;
+            document.getElementById("edit-sub-btn").querySelector("span").textContent = chosen.name;
+            document.getElementById("edit-cat").value = chosen.category;
+            closeSheet();
+          };
+        });
+        lucide.createIcons();
+      };
+      renderSheet();
+      document.getElementById("picker-sheet").classList.add("show");
+    };
+
+    window.openEditStatusPicker = () => {
+      const opts = [
+        { label: "ชำระเรียบร้อย", value: "paid" },
+        { label: "รอการชำระ", value: "pending" },
+        { label: "ชำระไปบางส่วน", value: "partial" }
+      ];
+      openSimplePicker("สถานะการชำระ", opts, editTxState.status, (val) => {
+        editTxState.status = val;
+        document.getElementById("edit-status-btn").querySelector("span").textContent = opts.find(o => o.value === val).label;
+        document.getElementById("edit-partial-wrap").style.display = val === "partial" ? "block" : "none";
+      });
+    };
+
+    window.openEditMethodPicker = () => {
+      const opts = state.settings[editTxState.ws].methods.map(m => ({ label: m, value: m }));
+      openSimplePicker("ช่องทางการจ่ายเงิน", opts, editTxState.method, (val) => {
+        editTxState.method = val;
+        document.getElementById("edit-method-btn").querySelector("span").textContent = val;
+      });
+    };
+
+    window.openEditBankPicker = () => {
+      const opts = state.settings[editTxState.ws].banks.map(b => ({ label: b.name, value: b.name }));
+      openSimplePicker("ธนาคารที่โอน", opts, editTxState.bank, (val) => {
+        editTxState.bank = val;
+        document.getElementById("edit-bank-btn").querySelector("span").textContent = val;
+      });
+    };
+
+    window.saveEditTx = async () => {
+      if (!editTxState.id) return;
+      const date = document.getElementById("edit-date").value || toISODate(new Date());
+      const fullAmount = Number(document.getElementById("edit-full").value || 0);
+      if (fullAmount <= 0) { toast("กรุณากรอกจำนวนเงินให้ถูกต้อง"); return; }
+      const paidAmount = editTxState.status === "paid"
+        ? fullAmount
+        : editTxState.status === "partial"
+          ? Number(document.getElementById("edit-paid").value || 0)
+          : 0;
+
+      await window._fb.updateDoc(window._fb.doc(window._db, "transactions", editTxState.id), {
+        date,
+        actualDate: date,
+        subItem: editTxState.subItem,
+        category: editTxState.category,
+        description: document.getElementById("edit-desc").value.trim(),
+        fullAmount,
+        paidAmount,
+        remainingAmount: Math.max(0, fullAmount - paidAmount),
+        status: editTxState.status,
+        method: editTxState.method,
+        bank: editTxState.bank
+      });
+      closeModal("edit-modal");
+      window.showSuccessPopup("แก้ไขสำเร็จ", "อัปเดตข้อมูลเรียบร้อยแล้ว");
     };
 
     // ============ OVERVIEW & CHARTS ============
@@ -1171,7 +1436,7 @@
     function renderTxRows(list) {
       if (!list.length) return `<div class="empty-state">ยังไม่มีรายการ</div>`;
       const g = {}; list.forEach(t => { const d = t.actualDate || t.date; (g[d] = g[d] || []).push(t); });
-      return Object.entries(g).map(([d, items]) => `<div class="tx-date-head"><span>${d}</span><span>${items.length} รายการ</span></div>${items.map(t => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${t.subItem}</div><div class="tx-meta">${t.category}${t.description ? " • " + t.description : ""}</div><div class="tx-bank">${getBankLogo(t.bank)} ${t.bank || t.method || "-"}</div></div><div class="tx-right"><div class="tx-amt">${fmtMoney(t.status === "pending" ? t.fullAmount : t.paidAmount)}</div><span class="badge ${t.status}">${t.status === "paid" ? "ชำระแล้ว" : t.status === "partial" ? "บางส่วน" : "รอชำระ"}</span><div class="tx-actions"><button class="btn btn-sm btn-danger" onclick="softDeleteTx('${t.id}')">ลบ</button></div></div></div>`).join("")}`).join("");
+      return Object.entries(g).map(([d, items]) => `<div class="tx-date-head"><span>${d}</span><span>${items.length} รายการ</span></div>${items.map(t => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${t.subItem}</div><div class="tx-meta">${t.category}${t.description ? " • " + t.description : ""}</div><div class="tx-bank">${getBankLogo(t.bank)} ${t.bank || t.method || "-"}</div></div><div class="tx-right"><div class="tx-amt">${fmtMoney(t.status === "pending" ? t.fullAmount : t.paidAmount)}</div><span class="badge ${t.status}">${t.status === "paid" ? "ชำระแล้ว" : t.status === "partial" ? "บางส่วน" : "รอชำระ"}</span><div class="tx-actions"><button class="btn btn-sm" onclick="openEditModal('${t.id}')">แก้ไข</button><button class="btn btn-sm btn-danger" onclick="softDeleteTx('${t.id}')">ลบ</button></div></div></div>`).join("")}`).join("");
     }
     function openMonthDetail(ym) { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace && (t.actualDate || t.date).startsWith(ym)); document.getElementById("month-modal-title").textContent = `รายละเอียดเดือน ${ym}`; document.getElementById("month-modal-body").innerHTML = renderTxRows(list); document.getElementById("month-modal").classList.add("show"); lucide.createIcons(); }
     window.closeModal = (id) => document.getElementById(id).classList.remove("show");
@@ -1202,7 +1467,8 @@
         paidAmount: Number(t.paidAmount || 0) + payAmt, remainingAmount: newRem, actualDate: payDate,
         status: newRem === 0 ? "paid" : "partial", method: state.payMethodVal, bank: state.payBankVal
       });
-      closeModal("pay-modal"); toast(`บันทึกการชำระลงวันที่ ${payDate}`);
+      closeModal("pay-modal");
+      window.showSuccessPopup("บันทึกการชำระสำเร็จ", `ลงวันที่ ${payDate}`);
     };
     window.toggleHistorySort = () => { state.historySort = state.historySort === "desc" ? "asc" : "desc"; document.getElementById("history-sort-btn").textContent = state.historySort === "desc" ? "ใหม่สุด → เก่าสุด" : "เก่าสุด → ใหม่สุด"; renderHistory(); };
     window.renderHistory = () => { const list = state.transactions.filter(t => !t.deleted && t.workspace === state.workspace).sort((a, b) => state.historySort === "desc" ? (b.createdAt || 0) - (a.createdAt || 0) : (a.createdAt || 0) - (b.createdAt || 0)); document.getElementById("history-list").innerHTML = renderTxRows(list); lucide.createIcons(); };
@@ -1210,7 +1476,8 @@
       const date = document.getElementById("inc-date").value, amount = Number(document.getElementById("inc-amount").value || 0), title = document.getElementById("inc-title").value.trim();
       if (!amount || !title) { toast("กรุณากรอกข้อมูลให้ครบ"); return; }
       await window._fb.addDoc(window._fb.collection(window._db, "incomes"), { date, amount, title, desc: document.getElementById("inc-desc").value.trim(), deleted: false, createdAt: Date.now() });
-      document.getElementById("inc-amount").value = ""; document.getElementById("inc-title").value = ""; document.getElementById("inc-desc").value = ""; toast("บันทึกรายรับแล้ว");
+      document.getElementById("inc-amount").value = ""; document.getElementById("inc-title").value = ""; document.getElementById("inc-desc").value = "";
+      window.showSuccessPopup("บันทึกรายรับสำเร็จ", "พร้อมกรอกรายการถัดไปได้เลย");
     };
     window.renderIncomes = () => { const list = state.incomes.filter(i => !i.deleted).sort((a, b) => b.date.localeCompare(a.date)); document.getElementById("income-list").innerHTML = list.length ? list.map(i => `<div class="tx-row"><div class="tx-left"><div class="tx-title">${i.title}</div><div class="tx-meta">${i.date}${i.desc ? " • " + i.desc : ""}</div></div><div class="tx-right"><div class="tx-amt income">+${fmtMoney(i.amount)}</div></div></div>`).join("") : `<div class="empty-state">ยังไม่มีรายรับ</div>`; };
     window.changeCalMonth = (d) => { state.calDate.setMonth(state.calDate.getMonth() + d); renderCalendar(); };
@@ -1242,7 +1509,7 @@
       } catch (err) { document.getElementById("scan-status").textContent = "Error: " + err.message; }
     };
 
-    // ============ SETTINGS (REALTIME CLOUD SYNC) ============
+    // ============ SETTINGS ============
     window.renderSettings = () => {
       const cfg = state.settings[state.workspace];
       document.getElementById("set-title").value = cfg.title || "";
@@ -1281,7 +1548,7 @@
         if (p1.length === 4) state.settings.pinApp = p1;
         if (p2.length === 4) state.settings.pinPersonal = p2;
         await persistSettings();
-        toast("บันทึกและซิงค์ทุกเครื่องเรียบร้อยแล้ว");
+        window.showSuccessPopup("บันทึกสำเร็จ", "ซิงค์ข้อมูลทั่วไปทุกเครื่องแล้ว");
       } catch (e) { console.error(e); }
     };
 
@@ -1292,7 +1559,7 @@
         const dataUrl = await compressImage(f, 200, 0.78);
         state.settings[state.workspace].logo = dataUrl;
         await persistSettings();
-        toast("อัปเดตและซิงค์โลโก้ทุกเครื่องแล้ว");
+        window.showSuccessPopup("อัปเดตโลโก้สำเร็จ", "ซิงค์ขึ้นทุกเครื่องเรียบร้อยแล้ว");
       } catch (err) { console.error(err); }
     };
 
