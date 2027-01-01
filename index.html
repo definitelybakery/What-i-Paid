@@ -135,13 +135,8 @@
     .header-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: contain; border: 1px solid var(--border); flex-shrink: 0; }
     .header-titles { min-width: 0; }
     .header-title {
-      font-size: 16px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.2;
-      color: #111827;
+      font-size: 16px; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; line-height: 1.2; color: #111827;
     }
     .header-sub { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
@@ -225,7 +220,6 @@
     }
     .btn svg { width: 13px; height: 13px; }
     .btn-primary { background: #111827; color: #fff; border-color: #111827; }
-    .btn-primary:disabled { opacity: 0.6; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
     .btn-block { width: 100%; }
@@ -368,7 +362,7 @@
     .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; padding: 16px; box-shadow: var(--shadow-float); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
 
-    /* SUCCESS CHECKMARK OVERLAY (Guaranteed visible) */
+    /* SUCCESS CHECKMARK OVERLAY */
     .success-overlay {
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.42); z-index: 99999;
       display: none; align-items: center; justify-content: center; padding: 20px;
@@ -500,7 +494,12 @@
             <button class="alert-close" onclick="this.parentElement.style.display='none'"><i data-lucide="x" style="width:14px;height:14px"></i></button>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title"><i data-lucide="plus-circle"></i> กรอกบันทึกรายการ (<span id="add-ws-badge">บริษัท</span>)</div></div>
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="plus-circle"></i> กรอกบันทึกรายการ (<span id="add-ws-badge">บริษัท</span>)</div>
+              <button type="button" class="btn btn-sm" onclick="clearEntryForm(state.workspace)">
+                <i data-lucide="rotate-ccw"></i> ล้างหน้ากรอก
+              </button>
+            </div>
             <div class="form-group">
               <label class="form-label">วันที่บันทึก</label>
               <input type="date" id="add-date-company" class="form-control" />
@@ -685,7 +684,7 @@
     </div>
   </div>
 
-  <!-- Success Checkmark Popup (Inline SVG so icon ALWAYS renders) -->
+  <!-- Success Checkmark Popup (Inline SVG) -->
   <div class="success-overlay" id="success-overlay" onclick="this.classList.remove('show');this.style.display='none'">
     <div class="success-card">
       <div class="success-circle">
@@ -1194,10 +1193,8 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // ============ SAVE ENTRIES (ALWAYS CLEAR + POPUP) ============
-    let _isSaving = false;
+    // ============ SAVE ENTRIES (INSTANT CLEAR + POPUP, NO HANG) ============
     window.saveEntries = async () => {
-      if (_isSaving) return;
       const ws = state.workspace;
       const dateInput = document.getElementById(`add-date-${ws}`);
       const date = (dateInput && dateInput.value) ? dateInput.value : toISODate(new Date());
@@ -1234,22 +1231,17 @@
         return;
       }
 
-      _isSaving = true;
-      const btn = document.getElementById("save-entries-btn");
-      if (btn) btn.disabled = true;
+      // เคลียร์หน้ากรอก + เด้งติ๊กถูกทันที
+      window.clearEntryForm(ws);
+      window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
 
       try {
         for (const payload of itemsToSave) {
           await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
         }
-        window.clearEntryForm(ws);
-        window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
       } catch (e) {
         console.error("saveEntries error:", e);
-        toast("บันทึกขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
-      } finally {
-        _isSaving = false;
-        if (btn) btn.disabled = false;
+        toast("ซิงค์ขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
       }
     };
 
