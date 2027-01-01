@@ -1502,6 +1502,91 @@
     window.renderTrash = () => { const list = state.transactions.filter(t => t.deleted && t.workspace === state.workspace); document.getElementById("trash-list").innerHTML = list.length ? list.map(t => `<div class="tx-row" style="padding:6px 0"><div><strong>${t.subItem}</strong> <span class="muted">${fmtMoney(t.fullAmount)}</span></div><div style="display:flex;gap:5px"><button class="btn btn-sm" onclick="restoreTx('${t.id}')">กู้คืน</button><button class="btn btn-sm btn-danger" onclick="hardDeleteTx('${t.id}')">ลบถาวร</button></div></div>`).join("") : `<div class="muted">ถังขยะว่างเปล่า</div>`; };
     window.restoreTx = async (id) => { await window._fb.updateDoc(window._fb.doc(window._db, "transactions", id), { deleted: false }); const idx = state.transactions.findIndex(x => x.id === id); if (idx !== -1) state.transactions[idx].deleted = false; saveLocalCache(); refreshAll(); toast("กู้คืนแล้ว"); };
     window.hardDeleteTx = async (id) => { await window._fb.deleteDoc(window._fb.doc(window._db, "transactions", id)); state.transactions = state.transactions.filter(x => x.id !== id); saveLocalCache(); refreshAll(); toast("ลบถาวรแล้ว"); };
+    window.showSuccessPopup = (title = "บันทึกสำเร็จ", sub = "พร้อมกรอกรายการถัดไปได้เลย") => {
+  let el = document.getElementById("success-overlay");
+  if (!el) return;
+  document.getElementById("success-title").textContent = title;
+  document.getElementById("success-sub").textContent = sub;
+  el.style.display = "flex";
+  el.classList.add("show");
+  if (window.lucide) lucide.createIcons();
+  setTimeout(() => {
+    el.classList.remove("show");
+    el.style.display = "none";
+  }, 1200);
+};
+
+window.clearEntryForm = (ws) => {
+  const box = document.getElementById(`entry-items-${ws}`);
+  if (!box) return;
+  box.innerHTML = "";
+  window.addEntryBlock(ws);
+  if (window.lucide) lucide.createIcons();
+};
+
+window.saveEntries = async () => {
+  const ws = state.workspace;
+  const dateInput = document.getElementById(`add-date-${ws}`);
+  const date = (dateInput && dateInput.value) ? dateInput.value : toISODate(new Date());
+  const cards = document.querySelectorAll(`#entry-items-${ws} .entry-item-card`);
+  const itemsToSave = [];
+
+  for (const c of cards) {
+    const subItem = c.dataset.subItem || "";
+    const category = c.dataset.category || "";
+    const fullAmount = Number((c.querySelector(".e-full")?.value || "").replace(/,/g, "") || 0);
+    const status = c.dataset.status || "";
+    if (!subItem || fullAmount <= 0 || !status) continue;
+    const paidAmount = status === "paid"
+      ? fullAmount
+      : status === "partial"
+        ? Number((c.querySelector(".e-paid")?.value || "").replace(/,/g, "") || 0)
+        : 0;
+    itemsToSave.push({
+      workspace: ws,
+      date,
+      actualDate: date,
+      subItem,
+      category,
+      description: (c.querySelector(".e-desc")?.value || "").trim(),
+      fullAmount,
+      paidAmount,
+      remainingAmount: Math.max(0, fullAmount - paidAmount),
+      status,
+      method: c.dataset.method || "",
+      bank: c.dataset.bank || "",
+      deleted: false,
+      createdAt: Date.now()
+    });
+  }
+
+  if (!itemsToSave.length) {
+    toast("กรุณาเลือกรายการย่อย, จำนวนเงิน และสถานะการชำระให้ครบ");
+    return;
+  }
+
+  try {
+    // 1. บันทึกลง Firebase และอัปเดต state ทันที
+    for (const payload of itemsToSave) {
+      const ref = await window._fb.addDoc(window._fb.collection(window._db, "transactions"), payload);
+      state.transactions.push({ id: ref.id, ...payload });
+    }
+    window.saveLocalCache();
+  } catch (e) {
+    console.error("saveEntries error:", e);
+    toast("บันทึกขึ้น Firebase ไม่สำเร็จ: " + (e.message || "ตรวจสอบอินเทอร์เน็ต/Rules"));
+    return;
+  }
+
+  // 2. ล้างหน้ากรอกรายการให้ว่างทันที
+  window.clearEntryForm(ws);
+
+  // 3. อัปเดตยอดรวมด้านบน + หน้าอื่น ๆ
+  try { window.refreshAll(); } catch (e) { console.error(e); }
+
+  // 4. เด้งป๊อปอัปติ๊กถูก "บันทึกสำเร็จ"
+  window.showSuccessPopup("บันทึกสำเร็จ", `บันทึกแล้ว ${itemsToSave.length} รายการ • พร้อมกรอกรายการใหม่`);
+};
   </script>
 </body>
 </html>
